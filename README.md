@@ -1,5 +1,7 @@
 # *Pac-Man* en JavaFX
 
+## Chef de projet: Damien CHIREZ
+## Membres du groupe: Alexy RINGARD / Aurora THELLIER / Gauthier DE MASSARY
 ## Description
 
 Ce projet fournit une implémentation de base du jeu *Pac-Man* en *JavaFX*.
