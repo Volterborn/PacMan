@@ -183,13 +183,17 @@ public interface IAnimated {
     /**
      * Réalise des initialisations particulières lors de la création de cet objet animé.
      */
-    void onCreation();
+    default void onCreation() {
+        // Implémentation par défaut vide
+    }
 
     /**
      * Réalise des initialisations particulières lors de l'apparition sur la carte de cet
      * objet animé.
      */
-    void onSpawn();
+    default void onSpawn() {
+        // Implémentation par défaut vide
+    }
 
     /**
      * Modifie l'état de cet objet animé après un certain délai.
@@ -208,7 +212,24 @@ public interface IAnimated {
      *
      * @return Si cet objet est entré en collision avec {@code other}.
      */
-    boolean isCollidingWith(IAnimated other);
+    default boolean isCollidingWith(IAnimated other) {
+        if (other == null || other.isDestroyed() || this.isDestroyed()) {
+            return false;
+        }
+
+        int thisLeft = getX();
+        int thisRight = getX() + getWidth();
+        int thisTop = getY();
+        int thisBottom = getY() + getHeight();
+
+        int otherLeft = other.getX();
+        int otherRight = other.getX() + other.getWidth();
+        int otherTop = other.getY();
+        int otherBottom = other.getY() + other.getHeight();
+
+        return thisLeft < otherRight && thisRight > otherLeft &&
+                thisTop < otherBottom && thisBottom > otherTop;
+    }
 
     /**
      * Modifie l'état de cet objet lorsque celui-ci est entré en collision avec un autre
@@ -220,24 +241,32 @@ public interface IAnimated {
      *
      * @param other L'objet avec lequel cet objet est entré en collision.
      */
-    void onCollisionWith(IAnimated other);
+    default void onCollisionWith(IAnimated other) {
+        // Implémentation par défaut vide
+    }
 
     /**
      * Réinitialise ou libère certaines ressources lorsque cet objet animé est retiré de
      * l'affichage, sans toutefois être retiré du jeu.
      */
-    void onDespawn();
+    default void onDespawn() {
+        // Implémentation par défaut vide
+    }
 
     /**
      * Réinitialise ou libère certaines ressources lorsque cet objet animé est retiré du jeu.
      */
-    void onDestruction();
+    default void onDestruction() {
+        // Implémentation par défaut vide
+    }
 
     /**
      * Donne l'objet réel qui implémente cette interface.
      *
      * @return L'objet réel.
      */
-    IAnimated self();
+    default IAnimated self() {
+        return this;
+    }
 
 }
