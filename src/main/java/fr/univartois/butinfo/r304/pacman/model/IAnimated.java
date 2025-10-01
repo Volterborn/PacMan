@@ -23,7 +23,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.scene.image.Image;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
-// import fr.univartois.butinfo.r304.pacman.model.item.Pac-gommes;
+// import fr.univartois.butinfo.r304.pacman.model.item.Pac_gommes;
 
 /**
  * L'interface {@link IAnimated} définit le contrat des éléments du jeu dont la
@@ -46,32 +46,6 @@ public interface IAnimated {
      * Les différents types d'objets du jeu pouvant entrer en collision.
      * Ce type permet de distinguer les comportements selon l'objet rencontré.
      */
-    enum CollisionType {
-        /**
-         * Le personnage principal (Pac-Man).
-         */
-        PACMAN,
-
-        /**
-         * Les fantômes ennemis.
-         */
-        GHOST,
-
-        /**
-         * Les murs du labyrinthe (obstacles fixes).
-         */
-        WALL,
-
-        /**
-         * Les super pac-gommes qui rendent Pac-Man invincible.
-         */
-        PAC_GOMMES,
-
-        /**
-         * Tout autre type non spécifié.
-         */
-        OTHER
-    }
 
     int getWidth();
 
@@ -160,7 +134,7 @@ public interface IAnimated {
     /**
      * Gère le cas où cet objet est entré en collision avec une super pac-gomme.
      *
-     * @param Pac-gommes L'instance de la super pac-gomme.
+     * @param Pac_gommes L'instance de la super pac-gomme.
      */
     void onCollisionWithPac_gommes(Pac_gommes pac-gommes);
 
