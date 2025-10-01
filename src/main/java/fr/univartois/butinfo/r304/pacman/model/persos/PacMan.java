@@ -1,5 +1,7 @@
 package fr.univartois.butinfo.r304.pacman.model.persos;
-
+import fr
+import fr.univartois.butinfo.r304.pacman.controller.PacmanController;
+import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.beans.property.IntegerProperty;
@@ -21,6 +23,7 @@ public class PacMan extends AbstractAnimated {
         super(game, xPosition, yPosition, sprite);
         this.lives = lives;
         this.score = score;
+
     }
 
     /**
@@ -82,4 +85,34 @@ public class PacMan extends AbstractAnimated {
     public void loseLife() {
         lives.set(lives.get() - 1);
     }
-}
+
+    @Override
+    public CollisionType getCollisionType() {
+        return CollisionType.PACMAN;
+    }
+
+    @Override
+    public void onCollisionWith(IAnimated other) {
+        other.onCollisionWithPacman(this);
+    }
+
+    @Override
+    public void onCollisionWithPacman(PacMan pacman) {
+        // Ca ne fait rien
+    }
+
+    @Override
+    public void onCollisionWithGhost(Ghost ghost) {
+        loseLife();
+        if (getLives() <= 0) {
+            game.playerIsDead();
+        }
+    }
+        @Override
+        public void onCollisionWithPac_gommes (Pac_gommes pac){
+            addScore(gum.getPoints());
+
+            game.pacGumEaten(gum);
+    }
+
+    }
