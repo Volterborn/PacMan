@@ -21,9 +21,9 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.scene.image.Image;
-import fr.univartois.butinfo.r304.pacman.model.ghost.Ghost;
-import fr.univartois.butinfo.r304.pacman.model.pacman.Pacman;
-import fr.univartois.butinfo.r304.pacman.model.item.Pac-gommes;
+import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
+import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
+// import fr.univartois.butinfo.r304.pacman.model.item.Pac-gommes;
 
 /**
  * L'interface {@link IAnimated} définit le contrat des éléments du jeu dont la
@@ -65,7 +65,7 @@ public interface IAnimated {
         /**
          * Les super pac-gommes qui rendent Pac-Man invincible.
          */
-        PAC-GOMMES,
+        PAC_GOMMES,
 
         /**
          * Tout autre type non spécifié.
@@ -148,7 +148,7 @@ public interface IAnimated {
      *
      * @param pacman L'instance de Pac-Man.
      */
-    void onCollisionWithPacman(Pacman pacman);
+    void onCollisionWithPacman(PacMan pacman);
 
     /**
      * Gère le cas où cet objet est entré en collision avec un fantôme.
@@ -162,7 +162,7 @@ public interface IAnimated {
      *
      * @param Pac-gommes L'instance de la super pac-gomme.
      */
-    void onCollisionWithPac-gommes(Pac-gommes pac-gommes);
+    void onCollisionWithPac_gommes(Pac_gommes pac-gommes);
 
     void onDespawn();
 
