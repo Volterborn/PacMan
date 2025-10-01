@@ -1,8 +1,8 @@
 package fr.univartois.butinfo.r304.pacman.model.persos;
-import fr
 import fr.univartois.butinfo.r304.pacman.controller.PacmanController;
 import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
+import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -87,11 +87,6 @@ public class PacMan extends AbstractAnimated {
     }
 
     @Override
-    public CollisionType getCollisionType() {
-        return CollisionType.PACMAN;
-    }
-
-    @Override
     public void onCollisionWith(IAnimated other) {
         other.onCollisionWithPacman(this);
     }
@@ -109,10 +104,10 @@ public class PacMan extends AbstractAnimated {
         }
     }
         @Override
-        public void onCollisionWithPac_gommes (Pac_gommes pac){
-            addScore(gum.getPoints());
+        public void onCollisionWithPac_gommes (pac_gommes pac){
+            addScore(pac.getPoints());
 
-            game.pacGumEaten(gum);
+            game.pacGumEaten(pac);
     }
 
     }

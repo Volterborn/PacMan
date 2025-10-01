@@ -23,7 +23,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.scene.image.Image;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
-// import fr.univartois.butinfo.r304.pacman.model.item.Pac_gommes;
+import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
 
 /**
  * L'interface {@link IAnimated} définit le contrat des éléments du jeu dont la
@@ -101,14 +101,6 @@ public interface IAnimated {
     boolean isCollidingWith(IAnimated other);
 
     /**
-     * Donne le type de collision de cet objet animé.
-     * Ce type permet de distinguer le comportement en cas de collision.
-     *
-     * @return Le type de collision associé à cet objet.
-     */
-    CollisionType getCollisionType();
-
-    /**
      * Modifie l'état de cet objet lorsque celui-ci est entré en collision avec un autre
      * objet.
      * Le comportement dépendra du type de l'objet rencontré.
@@ -134,9 +126,9 @@ public interface IAnimated {
     /**
      * Gère le cas où cet objet est entré en collision avec une super pac-gomme.
      *
-     * @param Pac_gommes L'instance de la super pac-gomme.
+     * @param gommes L'instance de la super pac-gomme.
      */
-    void onCollisionWithPac_gommes(Pac_gommes pac-gommes);
+    void onCollisionWithPac_gommes(pac_gommes gommes);
 
     void onDespawn();
 
