@@ -106,7 +106,7 @@ public interface IAnimated {
      *
      * @return Le type de collision associé à cet objet.
      */
-    CollisionType getCollisionType();
+
 
     /**
      * Modifie l'état de cet objet lorsque celui-ci est entré en collision avec un autre
