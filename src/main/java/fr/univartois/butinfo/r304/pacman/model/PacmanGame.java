@@ -23,6 +23,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
 import fr.univartois.butinfo.r304.pacman.model.map.MapGenerator; // Ajout de l'import pour MapGenerator
+import fr.univartois.butinfo.r304.pacman.model.pac_gommes; // Ajout de l'import pour pac_gommes
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
@@ -220,6 +221,17 @@ public final class PacmanGame {
             // ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
             // animatedObjects.add(ghost);
             // spawnAnimated(ghost);
+        }
+
+        // Déposer les pac-gommes sur les cases vides de la carte.
+        nbGums = 0; // Réinitialiser le compteur de pac-gommes
+        Sprite pacGumSprite = spriteStore.getSprite("pacgum"); // Assurez-vous que "pac-gum" est l'identifiant correct
+        for (Cell cell : gameMap.getEmptyCells()) {
+            double x = cell.getColumn() * spriteStore.getSpriteSize();
+            double y = cell.getRow() * spriteStore.getSpriteSize();
+            pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
+            addAnimated(gum);
+            nbGums++;
         }
     }
 
