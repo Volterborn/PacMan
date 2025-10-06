@@ -319,16 +319,16 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°1 - TP n°3
 
-| Fonctionnalité                             | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------- | --------------------------------------------- |
-| Gestion des collisions spécifiques         |            |                                               |
-| Représentation des pac-gommes              |            |                                               |
-| Représentation de Pac-Man                  |            |                                               |
-| Intégration de Pac-Man dans la partie      |            |                                               |
-| Représentation des fantômes                |            |                                               |
-| Intégration des fantômes dans la partie    |            |                                               |
-| Création de la carte du jeu                |            |                                               |
-| Ajout des pac-gommes sur la carte          |            |                                               |
+| Fonctionnalité                             | Terminée ? | Auteur(s)                       |
+| ------------------------------------------ | ---------- |---------------------------------|
+| Gestion des collisions spécifiques         |            | Damien Chirez                   |
+| Représentation des pac-gommes              |            | Damien Chirez                   |
+| Représentation de Pac-Man                  |            | Alexy Ringard                   |
+| Intégration de Pac-Man dans la partie      |            | Alexy Ringard                   |
+| Représentation des fantômes                |            | Alexy Ringard / Aurora Thellier |
+| Intégration des fantômes dans la partie    |            | Alexy Ringard / Aurora Thellier |
+| Création de la carte du jeu                |            | Gauthier De Massary             |
+| Ajout des pac-gommes sur la carte          |            | Gauthier De Massary             |
 
 ### Jalon n°2 - TP n°4
 
