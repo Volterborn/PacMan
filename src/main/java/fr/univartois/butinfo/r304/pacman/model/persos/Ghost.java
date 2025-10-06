@@ -13,10 +13,10 @@ public class Ghost extends AbstractAnimated {
     private final String color;
     private Comportement comportement;
 
-    public Ghost(PacmanGame game, double xPosition, double yPosition, Sprite sprite, String color, Comportement comportement) {
+    public Ghost(PacmanGame game, double xPosition, double yPosition, Sprite sprite, String color) {
         super(game, xPosition, yPosition, sprite);
         this.color = color;
-        this.comportement = comportement;
+        this.comportement = new ComportementAleatoire();
     }
 
     public String getColor() {
