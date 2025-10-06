@@ -4,56 +4,39 @@ import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.animated.AbstractAnimated;
 import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
+import fr.univartois.butinfo.r304.pacman.model.persos.comportements.Comportement;
+import fr.univartois.butinfo.r304.pacman.model.persos.comportements.ComportementAleatoire;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
-import java.util.Random;
 
 public class Ghost extends AbstractAnimated {
 
     private final String color;
-    private final Random random = new Random();
-    private static final double SPEED = 60.0;
-    private long timeSinceDirectionChange = 0;
-    private static final long DIRECTION_CHANGE_DELAY = 2000;
+    private Comportement comportement;
 
-    public Ghost(PacmanGame game, double xPosition, double yPosition, Sprite sprite, String color) {
+    public Ghost(PacmanGame game, double xPosition, double yPosition, Sprite sprite, String color, Comportement comportement) {
         super(game, xPosition, yPosition, sprite);
         this.color = color;
-        chooseRandomDirection();
+        this.comportement = comportement;
     }
 
     public String getColor() {
         return color;
     }
 
-    private void chooseRandomDirection() {
-        boolean moveHorizontal = random.nextBoolean();
-        double direction = random.nextBoolean() ? 1.0 : -1.0;
-        if (moveHorizontal) {
-            setHorizontalSpeed(direction * SPEED);
-            setVerticalSpeed(0);
-        } else {
-            setHorizontalSpeed(0);
-            setVerticalSpeed(direction * SPEED);
-        }
+    public void setComportement(Comportement comportement) {
+        this.comportement = comportement;
     }
 
     @Override
     public void onSpawn() {
-        chooseRandomDirection();
+        this.setComportement(new ComportementAleatoire());
+        // Le comportement initial peut être défini ici si nécessaire
     }
 
     @Override
     public boolean onStep(long delta) {
-        timeSinceDirectionChange += delta;
-        if (timeSinceDirectionChange > DIRECTION_CHANGE_DELAY) {
-            chooseRandomDirection();
-            timeSinceDirectionChange = 0;
-        }
-        boolean moved = super.onStep(delta);
-        if (!moved) {
-            chooseRandomDirection();
-        }
-        return moved;
+        comportement.nextMove(this, game);
+        return super.onStep(delta);
     }
 
     @Override
@@ -71,7 +54,5 @@ public class Ghost extends AbstractAnimated {
 
     @Override
     public void onCollisionWithPac_gommes(pac_gommes gommes) {
-
     }
-
 }
