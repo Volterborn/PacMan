@@ -173,8 +173,16 @@ public final class PacmanGame {
      * @return La carte du jeu ayant été créée.
      */
     private GameMap createMap() {
-        // TODO Utilisez le générateur de cartes que vous avez écrit pour créer une carte.
-        return null;
+        // Q17: Compléter la méthode createMap() pour utiliser le générateur de carte.
+        int spriteSize = spriteStore.getSpriteSize();
+        int mapHeightInCells = height / spriteSize;
+        int mapWidthInCells = width / spriteSize;
+
+        MapGenerator mapGenerator = new MapGenerator();
+        Sprite wallSprite = spriteStore.getSprite("wall");
+        // verif si wall est le bon nom pour le sprite des murs
+
+        return mapGenerator.generateMap(mapHeightInCells, mapWidthInCells, wallSprite);
     }
 
     /**
@@ -218,6 +226,18 @@ public final class PacmanGame {
             ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
             animatedObjects.add(ghost);
             spawnAnimated(ghost);
+
+        }
+
+        // Déposer les pac-gommes sur les cases vides de la carte.
+        nbGums = 0; // Réinitialiser le compteur de pac-gommes
+        Sprite pacGumSprite = spriteStore.getSprite("pacgum"); // Assurez-vous que "pac-gum" est l'identifiant correct
+        for (Cell cell : gameMap.getEmptyCells()) {
+            double x = cell.getColumn() * spriteStore.getSpriteSize();
+            double y = cell.getRow() * spriteStore.getSpriteSize();
+            pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
+            addAnimated(gum);
+            nbGums++;
         }
     }
 
