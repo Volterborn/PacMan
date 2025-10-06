@@ -22,6 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
@@ -204,10 +205,16 @@ public final class PacmanGame {
         animatedObjects.add(player);
         spawnAnimated(player);
 
+        String[] ghostColors = {"red", "pink", "blue", "orange"};
         // On crée ensuite les fantômes sur la carte.
         for (int i = 0; i < nbGhosts; i++) {
+            String color = ghostColors[i % ghostColors.length];
+            Sprite ghostSprite = spriteStore.getSprite(150, List.of(
+                    color + "_1.png",
+                    color + "_2.png"
+                    ));
             // TODO Créez un fantôme en utilisant votre implémentation.
-            IAnimated ghost = null;
+            Ghost ghost = new Ghost(this,0,0, ghostSprite, color);
             ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
             animatedObjects.add(ghost);
             spawnAnimated(ghost);
