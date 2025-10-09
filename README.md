@@ -332,11 +332,11 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°2 - TP n°4
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)        |
-| ------------------------------------------ |------------------------| ---------- |------------------|
-| Variantes de génération de labyrinthe      |                        |            |                  |
-| Complétion d'un labyrinthe existant        |                        |            |                  |
-| Variantes de déplacement pour les fantômes | Strategy               |            | Aurora Thellier  |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ?               | Auteur(s)        |
+| ------------------------------------------ |------------------------|--------------------------|------------------|
+| Variantes de génération de labyrinthe      |                        |                          |                  |
+| Complétion d'un labyrinthe existant        |                        |                          |                  |
+| Variantes de déplacement pour les fantômes | Strategy               | En attente des tests (?) | Aurora Thellier  |
 
 ### Jalon n°3 - TP n°5
 
