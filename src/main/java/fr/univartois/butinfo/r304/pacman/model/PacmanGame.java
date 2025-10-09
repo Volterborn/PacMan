@@ -413,4 +413,8 @@ public final class PacmanGame {
         controller.gameOver(message);
     }
 
+    public PacMan getPlayer(){
+        return player;
+    }
+
 }
