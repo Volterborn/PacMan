@@ -11,6 +11,13 @@ public class ComportementAleatoire implements Comportement {
     private static final double SPEED = 60.0;
 
     @Override
+    /**
+     * Calcule le prochain mouvement du fantôme de manière aléatoire.
+     * Le fantôme choisit aléatoirement de se déplacer horizontalement ou verticalement,
+     * puis choisit une direction (positive ou négative) et applique la vitesse.
+     * @param ghost Le fantôme dont le mouvement doit être calculé.
+     * @param game Le jeu Pac-Man (non utilisé dans ce comportement aléatoire).
+     */
     public void nextMove(Ghost ghost, PacmanGame game) {
         boolean moveHorizontal = random.nextBoolean();
         double direction = random.nextBoolean() ? 1.0 : -1.0;
