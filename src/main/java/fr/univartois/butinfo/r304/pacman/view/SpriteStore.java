@@ -88,7 +88,7 @@ public final class SpriteStore implements ISpriteStore {
      */
     private Image loadImage(String name) {
         try {
-            URL urlImage = getClass().getResource("sprites/" + name + ".png");
+            URL urlImage = getClass().getResource("/fr/univartois/butinfo/r304/pacman/view/sprites/" + name + ".png");
             return new Image(urlImage.toExternalForm(), getSpriteSize(), getSpriteSize(), true, true);
 
         } catch (NullPointerException | IllegalArgumentException e) {

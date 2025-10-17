@@ -12,6 +12,7 @@ bin
 .classpath
 .project
 .settings
+.metadata
 
 # Fichiers d'IntelliJ
 .idea
@@ -19,3 +20,5 @@ bin
 
 # Divers.
 .DS_Store
+
+.sonarlint
