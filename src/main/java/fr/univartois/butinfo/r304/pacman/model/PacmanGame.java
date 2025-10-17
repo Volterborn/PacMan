@@ -203,10 +203,11 @@ public final class PacmanGame {
     private void createAnimated() {
         // On commence par enlever tous les éléments mobiles encore présents.
         clearAnimated();
-        Sprite pacmanSprite = spriteStore.getSprite(150, List.of(
-                "closed.png",
-                "half-open.png",
-                "open.png"
+        Sprite pacmanSprite = spriteStore.getSprite(List.of(
+                "pacman/closed",
+                "pacman/half-open",
+                "pacman/open",
+                "pacman/half-open"
         ));
         IntegerProperty lives = new SimpleIntegerProperty(3);
         IntegerProperty score = new SimpleIntegerProperty(0);
@@ -220,8 +221,8 @@ public final class PacmanGame {
         for (int i = 0; i < nbGhosts; i++) {
             String color = ghostColors[i % ghostColors.length];
             Sprite ghostSprite = spriteStore.getSprite(150, List.of(
-                    color + "_1.png",
-                    color + "_2.png"
+                    "ghosts/"+color+"/1",
+                    "ghosts/"+color+"/2"
                     ));
             // TODO Créez un fantôme en utilisant votre implémentation.
             Ghost ghost = new Ghost(this,0,0, ghostSprite, color);
