@@ -1,0 +1,72 @@
+package fr.univartois.butinfo.r304.pacman.model.map;
+
+import fr.univartois.butinfo.r304.pacman.view.Sprite;
+
+/**
+ * La classe PrecisePacmanMapGenerator est une stratégie de génération
+ * qui recrée la structure du labyrinthe classique de Pac-Man avec des murs
+ * d'une seule case d'épaisseur.
+ * @version 1.1.0 (Correction des longueurs de chaînes)
+ */
+public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
+
+    /**
+     * Un plan textuel de la carte.
+     * 'W': Mur
+     * '.': Chemin qui contiendra une pac-gomme
+     * ' ': Espace vide (maison des fantômes ou tunnels)
+     * TOUTES LES LIGNES DOIVENT AVOIR LA MÊME LONGUEUR.
+     */
+    public static final String[] LAYOUT = {
+            "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+            "W............WW............W",
+            "WOWWWW.WWWWW.WW.WWWWW.WWWWOW",
+            "W.WWWW.WWWWW.WW.WWWWW.WWWW.W",
+            "W..........................W",
+            "W.WWWW.WW.WWWWWWWW.WW.WWWW.W",
+            "W......WW....WW....WW......W",
+            "WWWWWW.WWWWW WW WWWWW.WWWWWW",
+            "     W.WW..........WW.W     ",
+            "     W.WW.WWW--WWW.WW.W     ",
+            "WWWWWW.WW.W      W.WW.WWWWWW",
+            "      ....W      W....      ",
+            "WWWWWW.WW.W      W.WW.WWWWWW",
+            "     W.WW.WWWWWWWW.WW.W     ",
+            "     W.WW..........WW.W     ",
+            "WWWWWW.WW WWWWWWWW WW.WWWWWW",
+            "W............WW............W",
+            "W.WWWW.WWWWW.WW.WWWWW.WWWW.W",
+            "WO..WW................WW..OW",
+            "WWW.WW.W.WWWWWWWWWW.W.WW.WWW",
+            "W......W.....WW.....W......W",
+            "W.WWWWWWWWWW.WW.WWWWWWWWWW.W",
+            "W..........................W",
+            "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+    };
+
+
+    @Override
+    public GameMap generate(int height, int width, Sprite wallSprite) {
+        int layoutHeight = LAYOUT.length;
+        int layoutWidth = LAYOUT[0].length();
+
+        GameMap gameMap = new GameMap(layoutHeight, layoutWidth);
+
+        // Parcourt le plan pour construire la carte
+        for (int row = 0; row < layoutHeight; row++) {
+            // S'assure que la ligne actuelle est assez longue avant de la parcourir
+            String currentRow = LAYOUT[row];
+            for (int col = 0; col < layoutWidth; col++) {
+                // Vérifie si la colonne est valide pour la ligne actuelle
+                if (col < currentRow.length()) {
+                    char element = currentRow.charAt(col);
+                    // Place un mur si le caractère est 'W' ou '-' (porte)
+                    if (element == 'W' || element == '-') {
+                        gameMap.setAt(row, col, new Cell(new Wall(wallSprite)));
+                    }
+                }
+            }
+        }
+        return gameMap;
+    }
+}
