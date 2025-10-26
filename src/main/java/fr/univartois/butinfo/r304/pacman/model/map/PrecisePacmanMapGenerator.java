@@ -1,6 +1,8 @@
 package fr.univartois.butinfo.r304.pacman.model.map;
 
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
+import fr.univartois.dpprocessor.designpatterns.strategy.StrategyDesignPattern;
+import fr.univartois.dpprocessor.designpatterns.strategy.StrategyParticipant;
 
 /**
  * La classe PrecisePacmanMapGenerator est une stratégie de génération
@@ -8,6 +10,7 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite;
  * d'une seule case d'épaisseur.
  * @version 1.1.0 (Correction des longueurs de chaînes)
  */
+@StrategyDesignPattern(strategy = IMapGeneratorStrategy.class, participant = StrategyParticipant.IMPLEMENTATION)
 public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
 
     /**

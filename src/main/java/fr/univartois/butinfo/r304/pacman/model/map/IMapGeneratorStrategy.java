@@ -1,11 +1,15 @@
 package fr.univartois.butinfo.r304.pacman.model.map;
 
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
+import fr.univartois.dpprocessor.designpatterns.strategy.StrategyDesignPattern;
+import fr.univartois.dpprocessor.designpatterns.strategy.StrategyParticipant;
+
 
 /**
  * L'interface IMapGeneratorStrategy définit le contrat pour les différentes stratégies
  * de génération de cartes de jeu. C'est la base du patron de conception Stratégie.
  */
+@StrategyDesignPattern(strategy = IMapGeneratorStrategy.class, participant = StrategyParticipant.INTERFACE)
 public interface IMapGeneratorStrategy {
 
     /**

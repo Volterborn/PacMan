@@ -26,6 +26,17 @@ application {
     mainClass = 'fr.univartois.butinfo.r304.pacman.PacmanApplication'
 }
 
+dependencies {
+    // Rend les annotations disponibles pour l'import et la compilation
+    implementation files("lib/dp-processor.jar")
+
+    // Indique à Gradle que ce JAR est un processeur d'annotation (très important !)
+    annotationProcessor files("lib/dp-processor.jar")
+
+    // Ajoutez ici vos autres dépendances (javafx, junit, etc.)
+}
+
+
 // La version de JavaFX utilisée dans le projet, et les composants requis.
 javafx {
     version = '21.0.1'

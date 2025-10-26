@@ -1,6 +1,8 @@
 package fr.univartois.butinfo.r304.pacman.model.map;
 
 import fr.univartois.butinfo.r304.pacman.view.Sprite; // Import nécessaire pour Wall
+import fr.univartois.dpprocessor.designpatterns.strategy.StrategyDesignPattern;
+import fr.univartois.dpprocessor.designpatterns.strategy.StrategyParticipant;
 
 /**
  * 16.a. La classe {@link MapGenerator} est responsable de la création de la carte du jeu Pac-Man.
@@ -9,7 +11,10 @@ import fr.univartois.butinfo.r304.pacman.view.Sprite; // Import nécessaire pour
  * @author De Massary Gauthier
  * @version 0.1.0
  */
+@StrategyDesignPattern(strategy = IMapGeneratorStrategy.class, participant = StrategyParticipant.CONTEXT)
 public class MapGenerator {
+
+    private IMapGeneratorStrategy currentStrategy;
 
     /**
      * 16.b. Génère une nouvelle carte de jeu Pac-Man avec les dimensions spécifiées.
