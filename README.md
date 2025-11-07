@@ -1,5 +1,7 @@
 # *Pac-Man* en JavaFX
 
+## Chef de projet: Damien CHIREZ
+## Membres du groupe: Alexy RINGARD / Aurora THELLIER / Gauthier DE MASSARY
 ## Description
 
 Ce projet fournit une implémentation de base du jeu *Pac-Man* en *JavaFX*.
@@ -15,9 +17,7 @@ que *Developer* pour vous permettre de travailler ensemble sur ce projet.
 Vous pouvez retrouver ci-dessous les liens vers les sujets de TP vous guidant
 dans le développement de votre projet :
 
-- [Lancement du projet](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP03)
-- [Des patrons de conception dans *Pac-Man* (1)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP04)
-- [Des patrons de conception dans *Pac-Man* (2)](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/tp/TP05)
+- [Lancement du projet](https://gitlab.univ-artois.fr/enseignements-rwa/modules/but-2/r3-04/tp/-/tree/main/TP03)
 
 ## Diagramme de classes
 
@@ -319,24 +319,29 @@ PacmanController o-- "1" PacmanGame
 
 ### Jalon n°1 - TP n°3
 
-| Fonctionnalité                             | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------- | --------------------------------------------- |
-| Gestion des collisions spécifiques         |            |                                               |
-| Représentation des pac-gommes              |            |                                               |
-| Représentation de Pac-Man                  |            |                                               |
-| Intégration de Pac-Man dans la partie      |            |                                               |
-| Représentation des fantômes                |            |                                               |
-| Intégration des fantômes dans la partie    |            |                                               |
-| Création de la carte du jeu                |            |                                               |
-| Ajout des pac-gommes sur la carte          |            |                                               |
+| Fonctionnalité                             | Terminée ? | Auteur(s)                       |
+| ------------------------------------------ | ---------- |---------------------------------|
+| Gestion des collisions spécifiques         |     X      | Damien Chirez                   |
+| Représentation des pac-gommes              |     X      | Damien Chirez                   |
+| Représentation de Pac-Man                  |     X      | Alexy Ringard                   |
+| Intégration de Pac-Man dans la partie      |     X      | Alexy Ringard                   |
+| Représentation des fantômes                |     X      | Alexy Ringard / Aurora Thellier |
+| Intégration des fantômes dans la partie    |     X      | Alexy Ringard / Aurora Thellier |
+| Création de la carte du jeu                |     X      | Gauthier De Massary             |
+| Ajout des pac-gommes sur la carte          |     X      | Gauthier De Massary             |
+
+
+utilisation des ia : 
+- génération d'une liste pour la création de map test
+- génération de DocString 
 
 ### Jalon n°2 - TP n°4
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
-| Variantes de génération de labyrinthe      |                        |            |                                               |
-| Complétion d'un labyrinthe existant        |                        |            |                                               |
-| Variantes de déplacement pour les fantômes |                        |            |                                               |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ?               | Auteur(s)        |
+| ------------------------------------------ |------------------------|--------------------------|------------------|
+| Variantes de génération de labyrinthe      |                        |                          |                  |
+| Complétion d'un labyrinthe existant        |                        |                          |                  |
+| Variantes de déplacement pour les fantômes | Strategy               | En attente des tests (?) | Aurora Thellier  |
 
 ### Jalon n°3 - TP n°5
 
@@ -352,5 +357,3 @@ PacmanController o-- "1" PacmanGame
 | Ajout des méga-gommes                      |                        |            |                                               |
 
 ### Jalon n°4 - TP n°6
-
-*À venir...*

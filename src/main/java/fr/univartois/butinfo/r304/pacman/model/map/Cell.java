@@ -62,9 +62,11 @@ public final class Cell {
      * @param row La ligne où se trouve la cellule sur la carte.
      * @param column La colonne où se trouve la cellule sur la carte.
      */
-    protected Cell(int row, int column) {
+    protected Cell(int row, int column, Sprite sprite) {
         this.row = row;
         this.column = column;
+        this.spriteProperty.set(sprite);
+        this.imageProperty.bind(sprite.imageProperty());
     }
 
     /**
@@ -72,10 +74,9 @@ public final class Cell {
      *
      * @param sprite La représentation du contenu initial de la cellule.
      */
-    public Cell(Sprite sprite) {
-        this.spriteProperty.set(sprite);
-        this.imageProperty.bind(sprite.imageProperty());
-    }
+    //public Cell() {
+
+    //}
 
     /**
      * Crée une nouvelle instance de cell.
