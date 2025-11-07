@@ -7,7 +7,9 @@ import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
 import fr.univartois.butinfo.r304.pacman.model.persos.comportements.Comportement;
 import fr.univartois.butinfo.r304.pacman.model.persos.comportements.ComportementAleatoire;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
+import fr.univartois.dpprocessor.designpatterns.strategy.*;
 
+@StrategyDesignPattern(strategy = Comportement.class, participant = StrategyParticipant.CONTEXT)
 public class Ghost extends AbstractAnimated {
 
     private final String color;

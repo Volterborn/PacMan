@@ -4,7 +4,9 @@ import java.util.Random;
 
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
+import fr.univartois.dpprocessor.designpatterns.strategy.*;
 
+@StrategyDesignPattern(strategy = Comportement.class, participant = StrategyParticipant.IMPLEMENTATION)
 public class ComportementAleatoire implements Comportement {
 
     private final Random random = new Random();
