@@ -321,14 +321,19 @@ PacmanController o-- "1" PacmanGame
 
 | Fonctionnalité                             | Terminée ? | Auteur(s)                       |
 | ------------------------------------------ | ---------- |---------------------------------|
-| Gestion des collisions spécifiques         |            | Damien Chirez                   |
-| Représentation des pac-gommes              |            | Damien Chirez                   |
-| Représentation de Pac-Man                  |            | Alexy Ringard                   |
-| Intégration de Pac-Man dans la partie      |            | Alexy Ringard                   |
-| Représentation des fantômes                |            | Alexy Ringard / Aurora Thellier |
-| Intégration des fantômes dans la partie    |            | Alexy Ringard / Aurora Thellier |
-| Création de la carte du jeu                |            | Gauthier De Massary             |
-| Ajout des pac-gommes sur la carte          |            | Gauthier De Massary             |
+| Gestion des collisions spécifiques         |     X      | Damien Chirez                   |
+| Représentation des pac-gommes              |     X      | Damien Chirez                   |
+| Représentation de Pac-Man                  |     X      | Alexy Ringard                   |
+| Intégration de Pac-Man dans la partie      |     X      | Alexy Ringard                   |
+| Représentation des fantômes                |     X      | Alexy Ringard / Aurora Thellier |
+| Intégration des fantômes dans la partie    |     X      | Alexy Ringard / Aurora Thellier |
+| Création de la carte du jeu                |     X      | Gauthier De Massary             |
+| Ajout des pac-gommes sur la carte          |     X      | Gauthier De Massary             |
+
+
+utilisation des ia : 
+- génération d'une liste pour la création de map test
+- génération de DocString 
 
 ### Jalon n°2 - TP n°4
 

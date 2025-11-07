@@ -22,10 +22,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+// Ajout des imports pour le patron Stratégie et la Factory
+import fr.univartois.butinfo.r304.pacman.model.map.IMapGeneratorStrategy;
+import fr.univartois.butinfo.r304.pacman.model.map.MapGeneratorFactory;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
-import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
-import fr.univartois.butinfo.r304.pacman.model.map.MapGenerator;
+import fr.univartois.butinfo.r304.pacman.model.pac_gommes; // Conserve votre nom de classe
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
@@ -36,8 +38,7 @@ import javafx.beans.property.SimpleIntegerProperty;
  * La classe {@link PacmanGame} gère une partie du jeu Pac-Man.
  *
  * @author Romain Wallon
- *
- * @version 0.1.0
+ * @version 0.3.0 (Intégration du patron Stratégie et de la Factory de cartes)
  */
 public final class PacmanGame {
 
@@ -74,7 +75,6 @@ public final class PacmanGame {
     /**
      * Le personnage du joueur.
      */
-    // TODO Adaptez le type de cet attribut pour correspondre à votre implémentation.
     private PacMan player;
 
     /**
@@ -108,12 +108,17 @@ public final class PacmanGame {
     private IPacmanController controller;
 
     /**
+     * La stratégie de génération de la carte, choisie au hasard.
+     */
+    private IMapGeneratorStrategy mapGeneratorStrategy;
+
+    /**
      * Crée une nouvelle instance de PacmanGame.
      *
      * @param gameWidth La largeur de la carte du jeu.
      * @param gameHeight La hauteur de la carte du jeu.
      * @param spriteStore L'instance de {@link ISpriteStore} permettant de créer les
-     *        {@link Sprite} du jeu.
+     * {@link Sprite} du jeu.
      * @param nbGhosts Le nombre de fantômes dans le jeu.
      */
     public PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore, int nbGhosts) {
@@ -121,6 +126,9 @@ public final class PacmanGame {
         this.height = gameHeight;
         this.spriteStore = spriteStore;
         this.nbGhosts = nbGhosts;
+
+        // MODIFIÉ : Utilise la Factory pour choisir une stratégie de carte au hasard.
+        this.mapGeneratorStrategy = MapGeneratorFactory.createRandomGenerator();
     }
 
     /**
@@ -137,7 +145,7 @@ public final class PacmanGame {
      * jeu.
      *
      * @return L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite}
-     *         du jeu.
+     * du jeu.
      */
     public ISpriteStore getSpriteStore() {
         return spriteStore;
@@ -170,21 +178,22 @@ public final class PacmanGame {
     }
 
     /**
-     * Crée la carte du jeu, en respectant les dimensions de la fenêtre.
+     * Crée la carte du jeu, en utilisant la stratégie de génération choisie.
      *
      * @return La carte du jeu ayant été créée.
      */
     private GameMap createMap() {
-        // Q17: Compléter la méthode createMap() pour utiliser le générateur de carte.
+        // MODIFIÉ : Calcule les dimensions en cellules pour les générateurs
+        // qui en ont besoin (comme BorderMapGenerator).
         int spriteSize = spriteStore.getSpriteSize();
         int mapHeightInCells = height / spriteSize;
         int mapWidthInCells = width / spriteSize;
 
-        MapGenerator mapGenerator = new MapGenerator();
         Sprite wallSprite = spriteStore.getSprite("wall");
-        // verif si wall est le bon nom pour le sprite des murs
 
-        return mapGenerator.generateMap(mapHeightInCells, mapWidthInCells, wallSprite);
+        // La stratégie choisie au hasard génère la carte.
+        // (PrecisePacmanMapGenerator ignorera les dimensions, BorderMapGenerator les utilisera).
+        return mapGeneratorStrategy.generate(mapHeightInCells, mapWidthInCells, wallSprite);
     }
 
     /**
@@ -203,37 +212,36 @@ public final class PacmanGame {
     private void createAnimated() {
         // On commence par enlever tous les éléments mobiles encore présents.
         clearAnimated();
-        Sprite pacmanSprite = spriteStore.getSprite(150, List.of(
-                "closed.png",
-                "half-open.png",
-                "open.png"
+
+        // Création du joueur
+        // CORRECTION : Ajout de .png aux noms de fichiers
+        Sprite pacmanSprite = spriteStore.getSprite( List.of(
+                "pacman/closed",
+                "pacman/half-open",
+                "pacman/open",
+                "pacman/half-open"
         ));
-        IntegerProperty lives = new SimpleIntegerProperty(3);
-        IntegerProperty score = new SimpleIntegerProperty(0);
-        // TODO On crée le joueur sur la carte.
         player = new PacMan(this, 0,0, pacmanSprite, new SimpleIntegerProperty(3), new SimpleIntegerProperty(0));
-        animatedObjects.add(player);
-        spawnAnimated(player);
+        spawnAnimated(player); // spawnAnimated gère l'ajout aux listes
 
         String[] ghostColors = {"red", "pink", "blue", "orange"};
         // On crée ensuite les fantômes sur la carte.
         for (int i = 0; i < nbGhosts; i++) {
             String color = ghostColors[i % ghostColors.length];
-            Sprite ghostSprite = spriteStore.getSprite(150, List.of(
-                    color + "_1.png",
-                    color + "_2.png"
-                    ));
-            // TODO Créez un fantôme en utilisant votre implémentation.
+            // CORRECTION : Ajout de .png aux noms de fichiers
+            Sprite ghostSprite = spriteStore.getSprite( List.of(
+                    "ghosts/"+color+"/1",
+                    "ghosts/"+color+"/2"
+            ));
             Ghost ghost = new Ghost(this,0,0, ghostSprite, color);
             ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
-            animatedObjects.add(ghost);
-            spawnAnimated(ghost);
-
+            spawnAnimated(ghost); // spawnAnimated gère l'ajout aux listes
         }
 
-        // Déposer les pac-gommes sur les cases vides de la carte.
-        nbGums = 0; // Réinitialiser le compteur de pac-gommes
-        Sprite pacGumSprite = spriteStore.getSprite("pacgum"); // Assurez-vous que "pac-gum" est l'identifiant correct
+        // MODIFIÉ : Déposer les pac-gommes sur TOUTES les cases vides.
+        // Cette méthode est maintenant générique et fonctionne pour n'importe quelle carte.
+        nbGums = 0;
+        Sprite pacGumSprite = spriteStore.getSprite("pacgum");
         for (Cell cell : gameMap.getEmptyCells()) {
             double x = cell.getColumn() * spriteStore.getSpriteSize();
             double y = cell.getRow() * spriteStore.getSpriteSize();
@@ -247,9 +255,9 @@ public final class PacmanGame {
      * Initialise les statistiques de cette partie.
      */
     private void initStatistics() {
-        // TODO Lier les propriétés du joueur avec celles du contrôleur.
+        // CORRECTION : S'assurer que le score est lié à scoreProperty()
         controller.bindLife(player.livesProperty());
-        controller.bindScore(player.livesProperty());
+        controller.bindScore(player.scoreProperty());
     }
 
     /**
@@ -367,6 +375,7 @@ public final class PacmanGame {
      */
     public void removeAnimated(IAnimated object) {
         animatedObjects.remove(object);
+        movingObjects.remove(object); // S'assurer de retirer des deux listes
         object.onDespawn();
         object.onDestruction();
     }
@@ -375,11 +384,12 @@ public final class PacmanGame {
      * Supprime tous les objets animé dans le jeu.
      */
     private void clearAnimated() {
-        for (IAnimated animated : animatedObjects) {
-            animated.onDespawn();
-            animated.onDestruction();
+        // Utilise List.copyOf pour éviter ConcurrentModificationException
+        for (IAnimated animated : List.copyOf(animatedObjects)) {
+            removeAnimated(animated);
         }
         animatedObjects.clear();
+        movingObjects.clear();
     }
 
     /**
