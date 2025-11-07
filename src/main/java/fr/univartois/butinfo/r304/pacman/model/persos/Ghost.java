@@ -14,6 +14,8 @@ public class Ghost extends AbstractAnimated {
 
     private final String color;
     private Comportement comportement;
+    private long tempsDepuisDernierMouvement = 0;
+    private static final long INTERVALE_DE_TEMPS_AVANT_NOUVEAU_MOUVEMENT = 500; // millisecondes
 
     /**
      * Crée une nouvelle instance de Ghost.
@@ -44,8 +46,17 @@ public class Ghost extends AbstractAnimated {
 
     @Override
     public boolean onStep(long delta) {
-        comportement.nextMove(this, game);
-        return super.onStep(delta);
+        tempsDepuisDernierMouvement += delta;
+        
+        // Ne change de direction que si assez de temps s'est écoulé ou si un obstacle est rencontré
+        boolean moved = super.onStep(delta);
+        
+        if (!moved || tempsDepuisDernierMouvement >= INTERVALE_DE_TEMPS_AVANT_NOUVEAU_MOUVEMENT) {
+            comportement.nextMove(this, game);
+            tempsDepuisDernierMouvement = 0;
+        }
+        
+        return moved;
     }
 
     @Override
