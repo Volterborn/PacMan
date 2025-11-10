@@ -311,6 +311,70 @@ class PacmanController implements IPacmanController {
     + gameOver(endMessage : String) : void
     + reset() : void
 }
+class BorderMapGenerator implements IMapGeneratorStrategy {
+    + generateMap(height : int, width : int) : GameMap
+}
+
+class PrecisePacmanMapController implements IMapGeneratorStrategy{
+    + {static} LAYOUT : String[]
+    + generateMap(height : int, width : int) : GameMap
+}
+
+class MapGenerator {
+    - strategy : IMapGeneratorStrategy
+
+    + MapGenerator(strategy : IMapGeneratorStrategy)
+    + setStrategy(strategy : IMapGeneratorStrategy) : void
+    + generateMap(height : int, width : int) : GameMap
+}
+
+class MapGeneratorFactory {
+    + {static} createGenerator(type : String) : MapGenerator
+}
+
+interface Comportement{
+ + nextMove(ghost : Ghost, game : PacmanGame) : void
+}
+
+class ComportementAleatoire implements Comportement{
+ + nextMove(ghost : Ghost, game : PacmanGame) : void
+}
+
+class ComportementChasseur implements Comportement{
+ + nextMove(ghost : Ghost, game : PacmanGame) : void
+}
+
+class ComportementFuyard implements Comportement{
+    + nextMove(ghost : Ghost, game : PacmanGame) : void
+}
+
+class pac_gommes extends AbstractAnimated {
+    + pac_gommes(game : PacmanGame, xPosition : double, yPosition : double, sprite : Sprite)
+    + onCreation() : void
+    + onCollisionWith(other : IAnimated) : void
+}
+
+class Ghost extends AbstractAnimated {
+    - comportement : Comportement
+
+    + Ghost(game : PacmanGame, xPosition : double, yPosition : double, sprite : Sprite, comportement : Comportement)
+    + onCreation() : void
+    + onStep(delta : long) : boolean
+    + onCollisionWith(other : IAnimated) : void
+}
+
+class Pacman extends AbstractAnimated {
+    + Pacman(game : PacmanGame, xPosition : double, yPosition : double, sprite : Sprite)
+    + onCreation() : void
+    + onCollisionWith(other : IAnimated) : void
+}
+
+interface IMapGeneratorStrategy {
+    + generateMap(height : int, width : int) : GameMap
+}
+
+
+
 
 PacmanController o-- "1" PacmanGame
 ```
@@ -337,11 +401,11 @@ utilisation des ia :
 
 ### Jalon n°2 - TP n°4
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ?               | Auteur(s)        |
-| ------------------------------------------ |------------------------|--------------------------|------------------|
-| Variantes de génération de labyrinthe      |                        |                          |                  |
-| Complétion d'un labyrinthe existant        |                        |                          |                  |
-| Variantes de déplacement pour les fantômes | Strategy               | En attente des tests (?) | Aurora Thellier  |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                         |
+| ------------------------------------------ |------------------------|------------|---------------------------------------------------|
+| Variantes de génération de labyrinthe      | Strategy               | X          | Damien Chirez, Gauthier De Massary, Alexy Ringard |
+| Complétion d'un labyrinthe existant        | Strategy               | X          | Damien Chirez, Gauthier De Massary, Alexy Ringard |
+| Variantes de déplacement pour les fantômes | Strategy               | X          | Aurora Thellier                                   |
 
 ### Jalon n°3 - TP n°5
 
