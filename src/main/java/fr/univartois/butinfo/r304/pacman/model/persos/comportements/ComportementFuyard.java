@@ -4,7 +4,9 @@ import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
+import fr.univartois.dpprocessor.designpatterns.strategy.*;
 
+@StrategyDesignPattern(strategy = Comportement.class, participant = StrategyParticipant.IMPLEMENTATION)
 public class ComportementFuyard implements Comportement{
     private static final double SPEED = 60.0;
 
