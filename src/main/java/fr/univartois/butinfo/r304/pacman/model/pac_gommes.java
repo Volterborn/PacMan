@@ -33,8 +33,4 @@ public class pac_gommes extends AbstractAnimated {
     public void onCollisionWithPac_gommes(pac_gommes gommes) {
 
     }
-
-    public int getPoints() {
-        return 0;
-    }
 }

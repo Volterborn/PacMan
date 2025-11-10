@@ -400,6 +400,7 @@ public final class PacmanGame {
     public void pacGumEaten(IAnimated gum) {
         nbGums--;
         removeAnimated(gum);
+        player.addScore(10);
 
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
