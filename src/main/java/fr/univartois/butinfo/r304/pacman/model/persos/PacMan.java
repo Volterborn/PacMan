@@ -103,6 +103,9 @@ public class PacMan extends AbstractAnimated {
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
         loseLife();
+        if (getLives() > 0) {
+            game.reinit((SimpleIntegerProperty) lives, (SimpleIntegerProperty) score);
+        }
         if (getLives() <= 0) {
             game.playerIsDead();
         }
