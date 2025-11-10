@@ -250,6 +250,20 @@ public final class PacmanGame {
             nbGums++;
         }
     }
+    
+    public void reinit(SimpleIntegerProperty lives, SimpleIntegerProperty score) {
+        removeAnimated(player);
+
+        // Création du joueur
+        Sprite pacmanSprite = spriteStore.getSprite(List.of(
+                "pacman/closed",
+                "pacman/half-open",
+                "pacman/open",
+                "pacman/half-open"
+        ));
+        player = new PacMan(this, 0, 0, pacmanSprite, lives, score);
+        spawnAnimated(player);
+    }
 
     /**
      * Initialise les statistiques de cette partie.
@@ -400,6 +414,7 @@ public final class PacmanGame {
     public void pacGumEaten(IAnimated gum) {
         nbGums--;
         removeAnimated(gum);
+        player.addScore(10);
 
         if (nbGums <= 0) {
             gameOver("YOU WIN!");

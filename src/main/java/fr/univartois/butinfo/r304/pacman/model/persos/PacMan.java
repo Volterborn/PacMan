@@ -4,9 +4,13 @@ import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
+import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import fr.univartois.butinfo.r304.pacman.model.animated.AbstractAnimated;
+
+import java.util.List;
+
 public class PacMan extends AbstractAnimated {
 
     /**
@@ -83,7 +87,7 @@ public class PacMan extends AbstractAnimated {
      * Réduit le nombre de vies de Pac-Man de 1.
      */
     public void loseLife() {
-        lives.set(lives.get() - 1);
+        lives.set(getLives()-1);
     }
 
     @Override
@@ -99,14 +103,15 @@ public class PacMan extends AbstractAnimated {
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
         loseLife();
+        if (getLives() > 0) {
+            game.reinit((SimpleIntegerProperty) lives, (SimpleIntegerProperty) score);
+        }
         if (getLives() <= 0) {
             game.playerIsDead();
         }
     }
         @Override
         public void onCollisionWithPac_gommes (pac_gommes pac){
-            addScore(pac.getPoints());
-
             game.pacGumEaten(pac);
     }
 
