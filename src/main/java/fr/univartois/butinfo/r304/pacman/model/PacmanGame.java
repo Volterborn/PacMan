@@ -38,7 +38,7 @@ import javafx.beans.property.SimpleIntegerProperty;
  * La classe {@link PacmanGame} gère une partie du jeu Pac-Man.
  *
  * @author Romain Wallon
- * @version 0.3.0 (Intégration du patron Stratégie et de la Factory de cartes)
+ * @version 1.0.0 (Déplacement par grille)
  */
 public final class PacmanGame {
 
@@ -100,7 +100,7 @@ public final class PacmanGame {
     /**
      * L'animation du jeu, qui s'assure que les différents objets évoluent.
      */
-    private final AnimationTimer animation = new GameAnimation(movingObjects, animatedObjects);
+    private AnimationTimer animation;
 
     /**
      * Le contrôleur du jeu.
@@ -111,6 +111,16 @@ public final class PacmanGame {
      * La stratégie de génération de la carte, choisie au hasard.
      */
     private IMapGeneratorStrategy mapGeneratorStrategy;
+
+    /**
+     * La direction demandée par le joueur.
+     */
+    private Direction requestedDirection = Direction.NONE;
+
+    /**
+     * La direction actuelle de Pac-Man.
+     */
+    private Direction currentDirection = Direction.NONE;
 
     /**
      * Crée une nouvelle instance de PacmanGame.
@@ -126,8 +136,6 @@ public final class PacmanGame {
         this.height = gameHeight;
         this.spriteStore = spriteStore;
         this.nbGhosts = nbGhosts;
-
-        // MODIFIÉ : Utilise la Factory pour choisir une stratégie de carte au hasard.
         this.mapGeneratorStrategy = MapGeneratorFactory.createRandomGenerator();
     }
 
@@ -183,16 +191,10 @@ public final class PacmanGame {
      * @return La carte du jeu ayant été créée.
      */
     private GameMap createMap() {
-        // MODIFIÉ : Calcule les dimensions en cellules pour les générateurs
-        // qui en ont besoin (comme BorderMapGenerator).
         int spriteSize = spriteStore.getSpriteSize();
         int mapHeightInCells = height / spriteSize;
         int mapWidthInCells = width / spriteSize;
-
         Sprite wallSprite = spriteStore.getSprite("wall");
-
-        // La stratégie choisie au hasard génère la carte.
-        // (PrecisePacmanMapGenerator ignorera les dimensions, BorderMapGenerator les utilisera).
         return mapGeneratorStrategy.generate(mapHeightInCells, mapWidthInCells, wallSprite);
     }
 
@@ -203,6 +205,7 @@ public final class PacmanGame {
         prepare();
         createAnimated();
         initStatistics();
+        this.animation = new GameAnimation(this, movingObjects, animatedObjects);
         animation.start();
     }
 
@@ -210,36 +213,21 @@ public final class PacmanGame {
      * Crée les différents objets animés présents au début de la partie.
      */
     private void createAnimated() {
-        // On commence par enlever tous les éléments mobiles encore présents.
         clearAnimated();
-
-        // Création du joueur
-        // CORRECTION : Ajout de .png aux noms de fichiers
         Sprite pacmanSprite = spriteStore.getSprite( List.of(
-                "pacman/closed",
-                "pacman/half-open",
-                "pacman/open",
-                "pacman/half-open"
-        ));
-        player = new PacMan(this, 0,0, pacmanSprite, new SimpleIntegerProperty(3), new SimpleIntegerProperty(0));
-        spawnAnimated(player); // spawnAnimated gère l'ajout aux listes
+                "pacman/closed", "pacman/half-open", "pacman/open", "pacman/half-open"));
+        player = new PacMan(this, 0, 0, pacmanSprite, new SimpleIntegerProperty(3), new SimpleIntegerProperty(0));
+        spawnAnimated(player);
 
         String[] ghostColors = {"red", "pink", "blue", "orange"};
-        // On crée ensuite les fantômes sur la carte.
         for (int i = 0; i < nbGhosts; i++) {
             String color = ghostColors[i % ghostColors.length];
-            // CORRECTION : Ajout de .png aux noms de fichiers
-            Sprite ghostSprite = spriteStore.getSprite( List.of(
-                    "ghosts/"+color+"/1",
-                    "ghosts/"+color+"/2"
-            ));
-            Ghost ghost = new Ghost(this,0,0, ghostSprite, color);
+            Sprite ghostSprite = spriteStore.getSprite( List.of("ghosts/"+color+"/1", "ghosts/"+color+"/2"));
+            Ghost ghost = new Ghost(this, 0, 0, ghostSprite, color);
             ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
-            spawnAnimated(ghost); // spawnAnimated gère l'ajout aux listes
+            spawnAnimated(ghost);
         }
 
-        // MODIFIÉ : Déposer les pac-gommes sur TOUTES les cases vides.
-        // Cette méthode est maintenant générique et fonctionne pour n'importe quelle carte.
         nbGums = 0;
         Sprite pacGumSprite = spriteStore.getSprite("pacgum");
         for (Cell cell : gameMap.getEmptyCells()) {
@@ -269,7 +257,6 @@ public final class PacmanGame {
      * Initialise les statistiques de cette partie.
      */
     private void initStatistics() {
-        // CORRECTION : S'assurer que le score est lié à scoreProperty()
         controller.bindLife(player.livesProperty());
         controller.bindScore(player.scoreProperty());
     }
@@ -290,39 +277,152 @@ public final class PacmanGame {
     }
 
     /**
-     * Déplace le personnage du joueur vers le haut.
+     * Met à jour la direction du joueur, en le recalant sur la grille si nécessaire.
+     * Cette méthode est appelée à chaque tick de l'animation.
+     */
+    public void updatePlayerDirection() {
+        int spriteSize = spriteStore.getSpriteSize();
+        double x = player.getX();
+        double y = player.getY();
+
+        // Pour corriger les petites erreurs de calcul de l'ordinateur, on vérifie si Pac-Man est assez proche du
+        // centre d'une case, au lieu de vérifier s'il est exactement dessus.
+        double tolerance = (DEFAULT_SPEED * 16. / 1000.) / 2.;
+        boolean isAligned = (Math.abs(x % spriteSize) < tolerance || Math.abs(x % spriteSize - spriteSize) < tolerance) &&
+                            (Math.abs(y % spriteSize) < tolerance || Math.abs(y % spriteSize - spriteSize) < tolerance);
+
+        if (isAligned) {
+            // On recale Pac-Man sur la grille pour corriger les imprécisions.
+            double snappedX = Math.round(x / spriteSize) * spriteSize;
+            double snappedY = Math.round(y / spriteSize) * spriteSize;
+            player.setX(snappedX);
+            player.setY(snappedY);
+
+            // On essaie d'abord d'appliquer la direction demandée par le joueur.
+            if (requestedDirection != Direction.NONE && isMovePossible(requestedDirection)) {
+                currentDirection = requestedDirection;
+                requestedDirection = Direction.NONE;
+
+            // Sinon, on vérifie si on peut continuer dans la direction actuelle.
+            } else if (!isMovePossible(currentDirection)) {
+                // Si on ne peut pas, c'est qu'on est face à un mur. On s'arrête.
+                currentDirection = Direction.NONE;
+            }
+        }
+
+        // On applique la vitesse correspondant à la direction (qui peut être NONE).
+        applyCurrentDirection();
+    }
+
+
+    /**
+     * Applique la vitesse au joueur en fonction de sa direction actuelle.
+     */
+    private void applyCurrentDirection() {
+        stopMoving();
+        switch (currentDirection) {
+            case UP:
+                    player.setVerticalSpeed(-DEFAULT_SPEED);
+                    break;
+
+            case DOWN:
+                    player.setVerticalSpeed(DEFAULT_SPEED);
+                    break;
+
+            case LEFT:
+                    player.setHorizontalSpeed(-DEFAULT_SPEED);
+                    break;
+
+            case RIGHT:
+                    player.setHorizontalSpeed(DEFAULT_SPEED);
+                    break;
+
+            default:
+                break;
+        }
+    }
+
+    /**
+     * Vérifie si un déplacement dans une direction donnée est possible pour le joueur.
+     *
+     * @param direction La direction à tester.
+     * @return true si le déplacement est possible, false sinon.
+     */
+    private boolean isMovePossible(Direction direction) {
+        if (direction == Direction.NONE) {
+            return false;
+        }
+
+        int spriteSize = spriteStore.getSpriteSize();
+        int currentRow = player.getY() / spriteSize;
+        int currentCol = player.getX() / spriteSize;
+
+        switch (direction) {
+            case UP:
+                currentRow--;
+                break;
+
+            case DOWN:
+                currentRow++;
+                break;
+
+            case LEFT:
+                currentCol--;
+                break;
+
+            case RIGHT:
+                currentCol++;
+                break;
+
+            default:
+                return false;
+        }
+
+        if (currentRow < 0 || currentRow >= gameMap.getHeight() || currentCol < 0 || currentCol >= gameMap.getWidth()) {
+            return false;
+        }
+
+        return gameMap.getAt(currentRow, currentCol).isEmpty();
+    }
+
+    /**
+     * Deplacer PacMan vers le haut.
      */
     public void moveUp() {
-        stopMoving();
-        player.setVerticalSpeed(-DEFAULT_SPEED);
+        if (currentDirection != Direction.DOWN) {
+            requestedDirection = Direction.UP;
+        }
     }
 
     /**
-     * Déplace le personnage du joueur vers la droite.
+     * Deplacer PacMan vers la droite.
      */
     public void moveRight() {
-        stopMoving();
-        player.setHorizontalSpeed(DEFAULT_SPEED);
+        if (currentDirection != Direction.LEFT) {
+            requestedDirection = Direction.RIGHT;
+        }
     }
 
     /**
-     * Déplace le personnage du joueur vers le bas.
+     * Deplacer PacMan vers le bas.
      */
     public void moveDown() {
-        stopMoving();
-        player.setVerticalSpeed(DEFAULT_SPEED);
+        if (currentDirection != Direction.UP) {
+            requestedDirection = Direction.DOWN;
+        }
     }
 
     /**
-     * Déplace le personnage du joueur vers la gauche.
+     * Deplacer PacMan vers la gauche.
      */
     public void moveLeft() {
-        stopMoving();
-        player.setHorizontalSpeed(-DEFAULT_SPEED);
+        if (currentDirection != Direction.RIGHT) {
+            requestedDirection = Direction.LEFT;
+        }
     }
 
     /**
-     * Arrête le déplacement du joueur.
+     * Stop le deplacement de PacMan.
      */
     public void stopMoving() {
         player.setVerticalSpeed(0);
@@ -331,14 +431,11 @@ public final class PacmanGame {
 
     /**
      * Récupére la cellule correspondant à la position d'un objet mobile.
-     * Il s'agit de la cellule sur laquelle l'objet en question occupe le plus de place.
      *
      * @param animated L'objet mobile dont la cellule doit être récupérée.
-     *
      * @return La cellule occupée par l'objet mobile.
      */
-    private Cell getCellOf(IAnimated animated) {
-        // On commence par récupérer la position du centre de l'objet.
+    public Cell getCellOf(IAnimated animated) {
         int midX = animated.getX() + (animated.getWidth() / 2);
         int midY = animated.getY() + (animated.getHeight() / 2);
         return getCellAt(midX, midY);
@@ -349,15 +446,14 @@ public final class PacmanGame {
      *
      * @param x La position en x de la cellule.
      * @param y La position en y de la cellule.
-     *
      * @return La cellule à la position donnée.
      */
     public Cell getCellAt(int x, int y) {
-        // On traduit cette position en position dans la carte.
         int row = y / spriteStore.getSpriteSize();
         int column = x / spriteStore.getSpriteSize();
-
-        // On récupère enfin la cellule à cette position dans la carte.
+        if (!gameMap.isOnMap(row, column)) {
+            return gameMap.getAt(0,0);
+        }
         return gameMap.getAt(row, column);
     }
 
@@ -389,7 +485,7 @@ public final class PacmanGame {
      */
     public void removeAnimated(IAnimated object) {
         animatedObjects.remove(object);
-        movingObjects.remove(object); // S'assurer de retirer des deux listes
+        movingObjects.remove(object);
         object.onDespawn();
         object.onDestruction();
     }
@@ -398,7 +494,6 @@ public final class PacmanGame {
      * Supprime tous les objets animé dans le jeu.
      */
     private void clearAnimated() {
-        // Utilise List.copyOf pour éviter ConcurrentModificationException
         for (IAnimated animated : List.copyOf(animatedObjects)) {
             removeAnimated(animated);
         }
@@ -440,6 +535,10 @@ public final class PacmanGame {
 
     public PacMan getPlayer(){
         return player;
+    }
+
+    public GameMap getGameMap() {
+        return gameMap;
     }
 
 }

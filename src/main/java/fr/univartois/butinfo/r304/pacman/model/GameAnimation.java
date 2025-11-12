@@ -26,9 +26,14 @@ import javafx.animation.AnimationTimer;
  *
  * @author Romain Wallon
  *
- * @version 0.1.0
+ * @version 0.2.0
  */
 final class GameAnimation extends AnimationTimer {
+
+    /**
+     * La partie du jeu en cours.
+     */
+    private final PacmanGame game;
 
     /**
      * La liste des objets mobiles dans le jeu.
@@ -48,10 +53,12 @@ final class GameAnimation extends AnimationTimer {
     /**
      * Crée une nouvelle instance de GameAnimation.
      *
+     * @param game La partie du jeu en cours.
      * @param movingObjects La liste des objets mobiles dans le jeu.
      * @param animatedObjects La liste des objets animés dans le jeu.
      */
-    public GameAnimation(List<IAnimated> movingObjects, List<IAnimated> animatedObjects) {
+    public GameAnimation(PacmanGame game, List<IAnimated> movingObjects, List<IAnimated> animatedObjects) {
+        this.game = game;
         this.movingObjects = movingObjects;
         this.animatedObjects = animatedObjects;
     }
@@ -83,6 +90,9 @@ final class GameAnimation extends AnimationTimer {
         // On détermine le temps écoulé depuis la dernière mise à jour.
         long delta = (now - previousTimestamp) / 1000000;
         previousTimestamp = now;
+
+        // On met à jour la direction du joueur.
+        game.updatePlayerDirection();
 
         // On vérifie l'état actuel des objets.
         updateObjects(delta);
