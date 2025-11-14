@@ -101,6 +101,14 @@ public interface IAnimated {
     boolean isCollidingWith(IAnimated other);
 
     /**
+     * Vérifie si cet objet est sur la même cellule de la grille qu'un autre objet animé.
+     *
+     * @param other L'objet avec lequel la position sur la grille doit être vérifiée.
+     * @return true si les deux objets sont sur la même cellule, false sinon.
+     */
+    boolean isOnSameCell(IAnimated other);
+
+    /**
      * Modifie l'état de cet objet lorsque celui-ci est entré en collision avec un autre
      * objet.
      * Le comportement dépendra du type de l'objet rencontré.

@@ -18,6 +18,8 @@ package fr.univartois.butinfo.r304.pacman.model;
 
 import java.util.List;
 
+import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
+import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
 import javafx.animation.AnimationTimer;
 
 /**
@@ -117,10 +119,19 @@ final class GameAnimation extends AnimationTimer {
     private void checkCollisions() {
         for (IAnimated moving : movingObjects) {
             for (IAnimated animated : animatedObjects) {
-                if ((moving != animated) && moving.isCollidingWith(animated)) {
-                    // On informe les deux objets qu'ils sont entrés en collision.
-                    moving.onCollisionWith(animated);
-                    animated.onCollisionWith(moving);
+                if (moving != animated) {
+                    boolean collision = false;
+                    if (moving instanceof PacMan && animated instanceof pac_gommes) {
+                        collision = moving.isOnSameCell(animated);
+                    } else {
+                        collision = moving.isCollidingWith(animated);
+                    }
+
+                    if (collision) {
+                        // On informe les deux objets qu'ils sont entrés en collision.
+                        moving.onCollisionWith(animated);
+                        animated.onCollisionWith(moving);
+                    }
                 }
             }
         }
