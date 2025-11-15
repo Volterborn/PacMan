@@ -420,36 +420,28 @@ public final class PacmanGame {
      * Deplacer PacMan vers le haut.
      */
     public void moveUp() {
-        if (currentDirection != Direction.DOWN) {
-            requestedDirection = Direction.UP;
-        }
+        requestedDirection = Direction.UP;
     }
 
     /**
      * Deplacer PacMan vers la droite.
      */
     public void moveRight() {
-        if (currentDirection != Direction.LEFT) {
-            requestedDirection = Direction.RIGHT;
-        }
+        requestedDirection = Direction.RIGHT;
     }
 
     /**
      * Deplacer PacMan vers le bas.
      */
     public void moveDown() {
-        if (currentDirection != Direction.UP) {
-            requestedDirection = Direction.DOWN;
-        }
+        requestedDirection = Direction.DOWN;
     }
 
     /**
      * Deplacer PacMan vers la gauche.
      */
     public void moveLeft() {
-        if (currentDirection != Direction.RIGHT) {
-            requestedDirection = Direction.LEFT;
-        }
+        requestedDirection = Direction.LEFT;
     }
 
     /**
