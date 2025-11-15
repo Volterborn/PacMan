@@ -409,15 +409,15 @@ utilisation des ia :
 
 ### Jalon n°3 - TP n°5
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
-| Pac-Man vulnérable                         |                        |            |                                               |
-| Pac-Man invulnérable                       |                        |            |                                               |
-| Fantômes vulnérables                       |                        |            |                                               |
-| Fantômes fuyants                           |                        |            |                                               |
-| Fantômes presque invulnérables             |                        |            |                                               |
-| Fantômes invulnérables                     |                        |            |                                               |
-| Réutilisation des fantômes existants       |                        |            |                                               |
-| Ajout des méga-gommes                      |                        |            |                                               |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)     |
+| ------------------------------------------ |------------------------|-----------|---------------|
+| Pac-Man vulnérable                         |                        |           |               |
+| Pac-Man invulnérable                       |                        |           |               |
+| Fantômes vulnérables                       | Etat                   | X         | Ringard Alexy |
+| Fantômes fuyants                           |                        |           |               |
+| Fantômes presque invulnérables             |                        |           |               |
+| Fantômes invulnérables                     | Etat                   | X         | Ringard Alexy |
+| Réutilisation des fantômes existants       |                        |           |               |
+| Ajout des méga-gommes                      | Decorateur             | X         | Ringard Alexy |
 
 ### Jalon n°4 - TP n°6
