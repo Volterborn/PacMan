@@ -29,6 +29,8 @@ import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
 import fr.univartois.butinfo.r304.pacman.model.pac_gommes; // Conserve votre nom de classe
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
+import fr.univartois.butinfo.r304.pacman.model.persos.etat.GhostWrapper;
+import fr.univartois.butinfo.r304.pacman.model.persos.etat.VulnerableEtat;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
 import javafx.beans.property.IntegerProperty;
@@ -177,6 +179,9 @@ public final class PacmanGame {
         return height;
     }
 
+    private static final long VULNERABLE_DURATION_MS = 7000;
+    private final List <GhostWrapper> ghosts = new CopyOnWriteArrayList<>();
+
     /**
      * Prépare une partie de Pac-Man avant qu'elle ne démarre.
      */
@@ -218,23 +223,31 @@ public final class PacmanGame {
                 "pacman/closed", "pacman/half-open", "pacman/open", "pacman/half-open"));
         player = new PacMan(this, 0, 0, pacmanSprite, new SimpleIntegerProperty(3), new SimpleIntegerProperty(0));
         spawnAnimated(player);
-
         String[] ghostColors = {"red", "pink", "blue", "orange"};
         for (int i = 0; i < nbGhosts; i++) {
             String color = ghostColors[i % ghostColors.length];
             Sprite ghostSprite = spriteStore.getSprite( List.of("ghosts/"+color+"/1", "ghosts/"+color+"/2"));
             Ghost ghost = new Ghost(this, 0, 0, ghostSprite, color);
+            GhostWrapper wrapper = new GhostWrapper(this, ghost);
+            this.ghosts.add(wrapper);
             ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
             spawnAnimated(ghost);
         }
 
         nbGums = 0;
         Sprite pacGumSprite = spriteStore.getSprite("pacgum");
+        Sprite superPacGumSprite = spriteStore.getSprite("megagum");
         for (Cell cell : gameMap.getEmptyCells()) {
             double x = cell.getColumn() * spriteStore.getSpriteSize();
             double y = cell.getRow() * spriteStore.getSpriteSize();
-            pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
-            addAnimated(gum);
+
+            if(RANDOM.nextDouble() < 0.02){
+                mega_gommes gum = new mega_gommes(this, x, y , superPacGumSprite);
+                addAnimated(gum);
+            }else {
+                pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
+                addAnimated(gum);
+            }
             nbGums++;
         }
     }
@@ -281,6 +294,7 @@ public final class PacmanGame {
      * Cette méthode est appelée à chaque tick de l'animation.
      */
     public void updatePlayerDirection() {
+        manageGhostStates();
         int spriteSize = spriteStore.getSpriteSize();
         double x = player.getX();
         double y = player.getY();
@@ -312,6 +326,23 @@ public final class PacmanGame {
 
         // On applique la vitesse correspondant à la direction (qui peut être NONE).
         applyCurrentDirection();
+    }
+
+    // Nouvelle méthode pour la gestion du timer
+    private void manageGhostStates() {
+        long delta = 16; // Approximation du temps écoulé (60 FPS)
+        for (GhostWrapper wrapper : this.ghosts) {
+            // TODO: Ajouter ici la logique de transition Vulnerable -> Warning
+            wrapper.onStep(delta);
+        }
+    }
+
+    // Nouvelle méthode pour déclencher l'état
+    private void makeGhostsVulnerable() {
+        for (GhostWrapper wrapper : this.ghosts) {
+            VulnerableEtat newState = new VulnerableEtat(this, VULNERABLE_DURATION_MS);
+            wrapper.changeState(newState);
+        }
     }
 
 
@@ -516,6 +547,18 @@ public final class PacmanGame {
         }
     }
 
+    public void megaGumEaten(IAnimated gum) {
+        nbGums--;
+        removeAnimated(gum);
+        player.addScore(50);
+
+        makeGhostsVulnerable();
+
+        if (nbGums <= 0) {
+            gameOver("YOU WIN!");
+        }
+    }
+
     /**
      * Termine la partie lorsque le joueur est tué.
      */
@@ -539,6 +582,15 @@ public final class PacmanGame {
 
     public GameMap getGameMap() {
         return gameMap;
+    }
+
+    public GhostWrapper findWrapperFor(Ghost ghost) {
+        for (GhostWrapper wrapper : this.ghosts) {
+            if (wrapper.getGhost() == ghost) {
+                return wrapper;
+            }
+        }
+        return null;
     }
 
 }
