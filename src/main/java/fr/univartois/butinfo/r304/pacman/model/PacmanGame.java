@@ -345,8 +345,17 @@ public final class PacmanGame {
         if (wrapper.getCurrentState() instanceof VulnerableEtat || wrapper.getCurrentState() instanceof BlinkingEtat) {
             // Le fantôme est mangé
             player.addScore(200);
-            removeAnimated(ghost);
-            ghosts.remove(wrapper);
+            
+            // Fait réapparaître le fantôme à une position aléatoire
+            List<Cell> spawnableCells = gameMap.getEmptyCells();
+            if (!spawnableCells.isEmpty()) {
+                Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
+                ghost.setX(cell.getColumn() * spriteStore.getSpriteSize());
+                ghost.setY(cell.getRow() * spriteStore.getSpriteSize());
+            }
+
+            wrapper.changeState(new InvulnerableEtat(this));
+
         } else if (wrapper.getCurrentState() instanceof InvulnerableEtat) {
             // Pac-Man est tué
             player.loseLife();
