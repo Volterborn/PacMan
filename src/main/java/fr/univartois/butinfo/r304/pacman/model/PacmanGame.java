@@ -31,6 +31,8 @@ import fr.univartois.butinfo.r304.pacman.model.pac_gommes; // Conserve votre nom
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.model.persos.etat.GhostWrapper;
 import fr.univartois.butinfo.r304.pacman.model.persos.etat.VulnerableEtat;
+import fr.univartois.butinfo.r304.pacman.model.persos.etat.BlinkingEtat;
+import fr.univartois.butinfo.r304.pacman.model.persos.etat.InvulnerableEtat;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
 import javafx.beans.property.IntegerProperty;
@@ -332,8 +334,27 @@ public final class PacmanGame {
     private void manageGhostStates() {
         long delta = 16; // Approximation du temps écoulé (60 FPS)
         for (GhostWrapper wrapper : this.ghosts) {
-            // TODO: Ajouter ici la logique de transition Vulnerable -> Warning
             wrapper.onStep(delta);
+        }
+    }
+
+    public void handlePlayerGhostCollision(Ghost ghost) {
+        GhostWrapper wrapper = findWrapperFor(ghost);
+        if (wrapper == null) return;
+
+        if (wrapper.getCurrentState() instanceof VulnerableEtat || wrapper.getCurrentState() instanceof BlinkingEtat) {
+            // Le fantôme est mangé
+            player.addScore(200);
+            removeAnimated(ghost);
+            ghosts.remove(wrapper);
+        } else if (wrapper.getCurrentState() instanceof InvulnerableEtat) {
+            // Pac-Man est tué
+            player.loseLife();
+            if (player.getLives() > 0) {
+                reinit((SimpleIntegerProperty) player.livesProperty(), (SimpleIntegerProperty) player.scoreProperty());
+            } else {
+                playerIsDead();
+            }
         }
     }
 
