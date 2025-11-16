@@ -3,63 +3,57 @@ package fr.univartois.butinfo.r304.pacman.model.persos.etat;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.comportements.ComportementChasseur;
-import fr.univartois.butinfo.r304.pacman.model.persos.etat.GhostState;
-import fr.univartois.butinfo.r304.pacman.model.persos.etat.InvulnerableEtat;
-import fr.univartois.butinfo.r304.pacman.model.persos.etat.VulnerableEtat;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import java.util.List;
 
-/**
- * GhostWrapper agit comme le Decorateur (Wrapper) et le Contexte du patron State.
- * Il gère les états (Invulnérable, Vulnérable, Fuite) du fantôme sans modifier la classe Ghost.
- */
 public class GhostWrapper {
 
     private final Ghost ghost;
     private GhostState currentState;
     private final PacmanGame game;
 
+    private static final long BLINKING_DURATION_MS = 3000; // 3 secondes de clignotement
+    private boolean showAfraidSprite = true;
+    private int blinkCounter = 0;
+
     public GhostWrapper(PacmanGame game, Ghost ghost) {
         this.game = game;
         this.ghost = ghost;
 
-        // État initial : Invulnérable
         InvulnerableEtat initialState = new InvulnerableEtat(game);
         this.currentState = initialState;
         this.currentState.onStateEnter(ghost);
 
-        // Applique l'apparence et la vitesse initiale
         updateSpriteAndSpeed();
     }
 
-    /**
-     * Calcule le Sprite approprié en fonction de l'état actuel.
-     */
     private Sprite getSpriteForCurrentState() {
         String color = ghost.getColor();
 
         if (currentState instanceof InvulnerableEtat) {
-            // Invulnérable : Sprite de couleur normale et animé
             return game.getSpriteStore().getSprite(
                     List.of("ghosts/" + color + "/1", "ghosts/" + color + "/2")
             );
         }
 
-        // Cas par défaut (à compléter avec d'autres états)
+        if (currentState instanceof BlinkingEtat) {
+            if (showAfraidSprite) {
+                return game.getSpriteStore().getSprite(List.of("ghosts/afraid/1", "ghosts/afraid/2"));
+            } else {
+                return game.getSpriteStore().getSprite(
+                    List.of("ghosts/" + color + "/1", "ghosts/" + color + "/2")
+                );
+            }
+        }
+
         return currentState.getSprite();
     }
 
-    /**
-     * Met à jour le sprite et la vitesse du fantôme réel.
-     */
     private void updateSpriteAndSpeed() {
         ghost.setSprite(getSpriteForCurrentState());
         double factor = currentState.getSpeedFactor();
     }
 
-    /**
-     * Change l'état actuel du fantôme.
-     */
     public void changeState(GhostState newState) {
         this.currentState.onStateEnd(ghost);
         this.currentState = newState;
@@ -67,16 +61,26 @@ public class GhostWrapper {
         updateSpriteAndSpeed();
     }
 
-    /**
-     * Gère la progression de l'état (check du timer) à chaque pas de l'animation.
-     * Cette méthode doit être appelée dans la boucle d'animation du jeu.
-     * @param delta Le temps écoulé depuis le dernier pas.
-     */
     public void onStep(long delta) {
         if (currentState instanceof VulnerableEtat vulnerableState) {
             long elapsedTime = System.currentTimeMillis() - vulnerableState.getStartTime();
-            if (elapsedTime >= vulnerableState.getDurationMs()) {
+            long remainingTime = vulnerableState.getDurationMs() - elapsedTime;
+
+            if (remainingTime <= BLINKING_DURATION_MS) {
+                changeState(new BlinkingEtat(game, BLINKING_DURATION_MS));
+            }
+
+        } else if (currentState instanceof BlinkingEtat blinkingState) {
+            long elapsedTime = System.currentTimeMillis() - blinkingState.getStartTime();
+            if (elapsedTime >= blinkingState.getDurationMs()) {
                 changeState(new InvulnerableEtat(game));
+            } else {
+                blinkCounter++;
+                if (blinkCounter > 10) { // Change de sprite tous les 10 ticks
+                    showAfraidSprite = !showAfraidSprite;
+                    blinkCounter = 0;
+                }
+                updateSpriteAndSpeed();
             }
 
         } else if (currentState instanceof InvulnerableEtat invulnerableState) {
@@ -88,14 +92,9 @@ public class GhostWrapper {
         }
     }
 
-    /**
-     * Gère la collision entre Pac-Man et ce fantôme en fonction de l'état actuel.
-     */
     public void handlePacManCollision() {
         this.currentState.handlePacManCollision(ghost);
     }
-
-
 
     public Ghost getGhost() {
         return ghost;
