@@ -77,6 +77,12 @@ public interface IAnimated {
 
     ObjectProperty<Sprite> spriteProperty();
 
+    double getRotate();
+
+    void setRotate(double rotate);
+
+    DoubleProperty rotateProperty();
+
     ObjectProperty<Image> imageProperty();
 
     void setDestroyed(boolean destroyed);
