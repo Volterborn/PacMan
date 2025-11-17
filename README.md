@@ -421,3 +421,22 @@ utilisation des ia :
 | Ajout des méga-gommes                      | Decorateur             | X         | Ringard Alexy |
 
 ### Jalon n°4 - TP n°6
+
+| Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
+| ---------------------------------------------------- | ---------------------- | ---------- | --------------------------------------------- |
+| Définition d'un seul `SpriteStore`                   |                        |            |                                               |
+| Définition d'une seule instance quand c'est possible |                        |            |                                               |
+| Ajout des bonus (préciser lesquels)                  |                        |            |                                               |
+| Ajout des bonus multiples                            |                        |            |                                               |
+| Gestion des différents niveaux                       |                        |            |                                               |
+
+
+### Jalon n°5 - TP n°7
+
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
+| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
+| Correction des avertissements              |                        |            |                                               |
+| Correction des défauts sur *SonarQube*     |                        |            |                                               |
+| Rangement des classes en paquetages        |                        |            |                                               |
+| Modularisation du projet                   |                        |            |                                               |
+
