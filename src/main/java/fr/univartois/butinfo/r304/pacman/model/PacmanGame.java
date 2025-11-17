@@ -253,7 +253,7 @@ public final class PacmanGame {
             nbGums++;
         }
     }
-    
+
     public void reinit(SimpleIntegerProperty lives, SimpleIntegerProperty score) {
         removeAnimated(player);
 
@@ -345,7 +345,7 @@ public final class PacmanGame {
         if (wrapper.getCurrentState() instanceof VulnerableEtat || wrapper.getCurrentState() instanceof BlinkingEtat) {
             // Le fantôme est mangé
             player.addScore(200);
-            
+
             // Fait réapparaître le fantôme à une position aléatoire
             List<Cell> spawnableCells = gameMap.getEmptyCells();
             if (!spawnableCells.isEmpty()) {
@@ -484,8 +484,10 @@ public final class PacmanGame {
 
     /**
      * Récupére la cellule correspondant à la position d'un objet mobile.
+     * Il s'agit de la cellule sur laquelle l'objet en question occupe le plus de place.
      *
      * @param animated L'objet mobile dont la cellule doit être récupérée.
+     *
      * @return La cellule occupée par l'objet mobile.
      */
     public Cell getCellOf(IAnimated animated) {
@@ -499,9 +501,11 @@ public final class PacmanGame {
      *
      * @param x La position en x de la cellule.
      * @param y La position en y de la cellule.
+     *
      * @return La cellule à la position donnée.
      */
     public Cell getCellAt(int x, int y) {
+        // On traduit cette position en position dans la carte.
         int row = y / spriteStore.getSpriteSize();
         int column = x / spriteStore.getSpriteSize();
         if (!gameMap.isOnMap(row, column)) {
