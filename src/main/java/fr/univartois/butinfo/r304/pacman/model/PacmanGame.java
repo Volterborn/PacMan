@@ -20,6 +20,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import fr.univartois.butinfo.r304.pacman.model.bonus.Bonus;
+import fr.univartois.butinfo.r304.pacman.model.bonus.mega_gommes;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
 // Ajout des imports pour le patron Stratégie et la Factory
@@ -243,12 +245,19 @@ public final class PacmanGame {
             double x = cell.getColumn() * spriteStore.getSpriteSize();
             double y = cell.getRow() * spriteStore.getSpriteSize();
 
-            if(RANDOM.nextDouble() < 0.02){
-                mega_gommes gum = new mega_gommes(this, x, y , superPacGumSprite);
-                addAnimated(gum);
-            }else {
+            if (RANDOM.nextDouble() < 0.02) {
+                Bonus bonus = new Bonus(this, x, y, superPacGumSprite, new mega_gommes());
+                addAnimated(bonus);
+
+                if (bonus.estObligatoire()) {
+                    nbGums++;
+                }
+
+            } else {
+                // Les pac-gommes classiques comptent toujours
                 pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
                 addAnimated(gum);
+                nbGums++;
             }
             nbGums++;
         }
@@ -573,10 +582,11 @@ public final class PacmanGame {
         }
     }
 
-    public void bonusEaten(IAnimated bonus) {
-        nbGums--; // Si le bonus compte comme une gomme à manger pour gagner
+    public void bonusEaten(Bonus bonus) {
+        if (bonus.estObligatoire()) {
+            nbGums--;
+        }
         removeAnimated(bonus);
-
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
         }
