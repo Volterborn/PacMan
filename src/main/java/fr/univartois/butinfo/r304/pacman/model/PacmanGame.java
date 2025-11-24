@@ -452,7 +452,7 @@ public final class PacmanGame {
     }
 
     // Nouvelle méthode pour déclencher l'état
-    private void makeGhostsVulnerable() {
+    public void makeGhostsVulnerable() {
         for (GhostWrapper wrapper : this.ghosts) {
             VulnerableEtat newState = new VulnerableEtat(this, VULNERABLE_DURATION_MS);
             wrapper.changeState(newState);
