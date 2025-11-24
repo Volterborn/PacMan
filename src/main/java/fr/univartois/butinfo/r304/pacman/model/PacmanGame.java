@@ -16,18 +16,22 @@
 
 package fr.univartois.butinfo.r304.pacman.model;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import fr.univartois.butinfo.r304.pacman.model.bonus.Apple;
+import fr.univartois.butinfo.r304.pacman.model.bonus.Bonus;
+import fr.univartois.butinfo.r304.pacman.model.bonus.Teleporter;
+import fr.univartois.butinfo.r304.pacman.model.bonus.mega_gommes;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
-// Ajout des imports pour le patron Stratégie et la Factory
 import fr.univartois.butinfo.r304.pacman.model.map.IMapGeneratorStrategy;
 import fr.univartois.butinfo.r304.pacman.model.map.MapGeneratorFactory;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
-import fr.univartois.butinfo.r304.pacman.model.pac_gommes; // Conserve votre nom de classe
+import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.model.persos.etat.GhostWrapper;
 import fr.univartois.butinfo.r304.pacman.model.persos.etat.VulnerableEtat;
@@ -45,6 +49,8 @@ import javafx.beans.property.SimpleIntegerProperty;
  * @version 1.0.0 (Déplacement par grille)
  */
 public final class PacmanGame {
+
+    private int gumsEatenCount = 0;
 
     /**
      * Le génarateur de nombres aléatoires utilisé dans le jeu.
@@ -182,7 +188,7 @@ public final class PacmanGame {
     }
 
     private static final long VULNERABLE_DURATION_MS = 7000;
-    private final List <GhostWrapper> ghosts = new CopyOnWriteArrayList<>();
+    public final List <GhostWrapper> ghosts = new CopyOnWriteArrayList<>();
 
     /**
      * Prépare une partie de Pac-Man avant qu'elle ne démarre.
@@ -224,32 +230,39 @@ public final class PacmanGame {
         Sprite pacmanSprite = spriteStore.getSprite( List.of(
                 "pacman/closed", "pacman/half-open", "pacman/open", "pacman/half-open"));
         player = new PacMan(this, 0, 0, pacmanSprite, new SimpleIntegerProperty(3), new SimpleIntegerProperty(0));
-        spawnAnimated(player);
+
+        // Tente de placer Pac-Man sur la case 'P', sinon spawn aléatoire
+        if (!setPositionFromMap(player, 'P')) {
+            spawnAnimated(player);
+        }
+
+        // 2. Création des Fantômes
         String[] ghostColors = {"red", "pink", "blue", "orange"};
         for (int i = 0; i < nbGhosts; i++) {
             String color = ghostColors[i % ghostColors.length];
-            Sprite ghostSprite = spriteStore.getSprite( List.of("ghosts/"+color+"/1", "ghosts/"+color+"/2"));
+            Sprite ghostSprite = spriteStore.getSprite(List.of("ghosts/" + color + "/1", "ghosts/" + color + "/2"));
             Ghost ghost = new Ghost(this, 0, 0, ghostSprite, color);
             GhostWrapper wrapper = new GhostWrapper(this, ghost);
             this.ghosts.add(wrapper);
             ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
-            spawnAnimated(ghost);
+
+            // Tente de placer le fantôme sur une case 'G', sinon spawn aléatoire
+            if (!setPositionFromMap(ghost, 'G')) {
+                spawnAnimated(ghost);
+            }
         }
 
         nbGums = 0;
         Sprite pacGumSprite = spriteStore.getSprite("pacgum");
         Sprite superPacGumSprite = spriteStore.getSprite("megagum");
-
         for (Cell cell : gameMap.getEmptyCells()) {
             double x = cell.getColumn() * spriteStore.getSpriteSize();
             double y = cell.getRow() * spriteStore.getSpriteSize();
-
-            // On récupère ce que le générateur a prévu pour cette case
             char type = cell.getInitialContent();
 
             if (type == 'O') {
                 // C'est une Super-Gomme définie par le plan
-                mega_gommes gum = new mega_gommes(this, x, y, superPacGumSprite);
+                Bonus gum = new Bonus(this, x, y, superPacGumSprite, new mega_gommes());
                 addAnimated(gum);
                 nbGums++;
 
@@ -259,21 +272,48 @@ public final class PacmanGame {
                 addAnimated(gum);
                 nbGums++;
 
-            } else if (type == ' ') {
-                // On ne met rien.
+            } else if (type == '?' && RANDOM.nextDouble() < 0.02) {
+                // Fallback : Génération aléatoire si le plan ne précise rien
+                Bonus gum = new Bonus(this, x, y, superPacGumSprite, new mega_gommes());
+                addAnimated(gum);
+                nbGums++;
 
-            } else {
-                // On garde l'ancienne logique aléatoire comme solution de secours
-                if (RANDOM.nextDouble() < 0.02) {
-                    mega_gommes gum = new mega_gommes(this, x, y, superPacGumSprite);
-                    addAnimated(gum);
-                } else {
-                    pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
-                    addAnimated(gum);
-                }
+            } else if (type == '?') {
+                pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
+                addAnimated(gum);
                 nbGums++;
             }
         }
+    }
+
+    /**
+     * Cherche une position spécifique sur la carte (définie par une lettre dans le plan)
+     * et place l'objet animé dessus.
+     *
+     * @param animated L'objet à placer.
+     * @param targetChar Le caractère recherché (ex: 'P' pour Pacman, 'G' pour Ghost).
+     * @return true si une place a été trouvée, false sinon.
+     */
+    private boolean setPositionFromMap(IAnimated animated, char targetChar) {
+        List<Cell> candidates = new ArrayList<>();
+        for (int i = 0; i < gameMap.getHeight(); i++) {
+            for (int j = 0; j < gameMap.getWidth(); j++) {
+                Cell cell = gameMap.getAt(i, j);
+                if (cell.getInitialContent() == targetChar) {
+                    candidates.add(cell);
+                }
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return false;
+        }
+
+        Cell chosen = candidates.get(RANDOM.nextInt(candidates.size()));
+        animated.setX(chosen.getColumn() * spriteStore.getSpriteSize());
+        animated.setY(chosen.getRow() * spriteStore.getSpriteSize());
+        addMoving(animated);
+        return true;
     }
 
     public void reinit(SimpleIntegerProperty lives, SimpleIntegerProperty score) {
@@ -287,7 +327,11 @@ public final class PacmanGame {
                 "pacman/half-open"
         ));
         player = new PacMan(this, 0, 0, pacmanSprite, lives, score);
-        spawnAnimated(player);
+
+        // Spawn Pac-Man sur 'P' ou aléatoire si 'P' n'existe pas
+        if (!setPositionFromMap(player, 'P')) {
+            spawnAnimated(player);
+        }
     }
 
     /**
@@ -299,7 +343,7 @@ public final class PacmanGame {
     }
 
     /**
-     * Fait apparaître un objet animé sur la carte du jeu.
+     * Fait apparaître un objet animé sur la carte du jeu (méthode de secours aléatoire).
      *
      * @param animated L'objet à faire apparaître.
      */
@@ -368,12 +412,30 @@ public final class PacmanGame {
             // Le fantôme est mangé
             player.addScore(200);
 
-            // Fait réapparaître le fantôme à une position aléatoire
-            List<Cell> spawnableCells = gameMap.getEmptyCells();
-            if (!spawnableCells.isEmpty()) {
-                Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
-                ghost.setX(cell.getColumn() * spriteStore.getSpriteSize());
-                ghost.setY(cell.getRow() * spriteStore.getSpriteSize());
+
+            // On cherche toutes les cellules qui sont des maisons de fantômes ('G')
+            List<Cell> ghostHomeCells = new ArrayList<>();
+            for (int i = 0; i < gameMap.getHeight(); i++) {
+                for (int j = 0; j < gameMap.getWidth(); j++) {
+                    if (gameMap.getAt(i, j).getInitialContent() == 'G') {
+                        ghostHomeCells.add(gameMap.getAt(i, j));
+                    }
+                }
+            }
+
+            if (!ghostHomeCells.isEmpty()) {
+                // Si la carte a une maison, on respawn dedans
+                Cell home = ghostHomeCells.get(RANDOM.nextInt(ghostHomeCells.size()));
+                ghost.setX(home.getColumn() * spriteStore.getSpriteSize());
+                ghost.setY(home.getRow() * spriteStore.getSpriteSize());
+            } else {
+                // Sinon (carte aléatoire sans 'G'), on respawn aléatoirement
+                List<Cell> spawnableCells = gameMap.getEmptyCells();
+                if (!spawnableCells.isEmpty()) {
+                    Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
+                    ghost.setX(cell.getColumn() * spriteStore.getSpriteSize());
+                    ghost.setY(cell.getRow() * spriteStore.getSpriteSize());
+                }
             }
 
             wrapper.changeState(new InvulnerableEtat(this));
@@ -390,7 +452,7 @@ public final class PacmanGame {
     }
 
     // Nouvelle méthode pour déclencher l'état
-    private void makeGhostsVulnerable() {
+    public void makeGhostsVulnerable() {
         for (GhostWrapper wrapper : this.ghosts) {
             VulnerableEtat newState = new VulnerableEtat(this, VULNERABLE_DURATION_MS);
             wrapper.changeState(newState);
@@ -403,22 +465,25 @@ public final class PacmanGame {
      */
     private void applyCurrentDirection() {
         stopMoving();
+
+        double speed = DEFAULT_SPEED * player.getSpeedFactor();
+
         switch (currentDirection) {
             case UP:
-                player.setVerticalSpeed(-DEFAULT_SPEED);
-                break;
+                    player.setVerticalSpeed(-speed);
+                    break;
 
             case DOWN:
-                player.setVerticalSpeed(DEFAULT_SPEED);
-                break;
+                    player.setVerticalSpeed(speed);
+                    break;
 
             case LEFT:
-                player.setHorizontalSpeed(-DEFAULT_SPEED);
-                break;
+                    player.setHorizontalSpeed(-speed);
+                    break;
 
             case RIGHT:
-                player.setHorizontalSpeed(DEFAULT_SPEED);
-                break;
+                    player.setHorizontalSpeed(speed);
+                    break;
 
             default:
                 break;
@@ -590,18 +655,21 @@ public final class PacmanGame {
         removeAnimated(gum);
         player.addScore(10);
 
+        gumsEatenCount++;
+        if (gumsEatenCount % 70 == 0) {
+            spawnRandomBonus();
+        }
+
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
         }
     }
 
-    public void megaGumEaten(IAnimated gum) {
-        nbGums--;
-        removeAnimated(gum);
-        player.addScore(50);
-
-        makeGhostsVulnerable();
-
+    public void bonusEaten(Bonus bonus) {
+        if (bonus.estObligatoire()) {
+            nbGums--;
+        }
+        removeAnimated(bonus);
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
         }
@@ -641,4 +709,55 @@ public final class PacmanGame {
         return null;
     }
 
+    /**
+     * Téléporte tous les fantômes vers la case vide la plus proche du centre.
+     * Si le centre est un bloc de mur : déplace au couloir le plus proche
+     */
+    public void ramenerFantomeAuSpawn(Ghost ghost) {
+        List<Cell> ghostHomeCells = new ArrayList<>();
+        for (int i = 0; i < gameMap.getHeight(); i++) {
+            for (int j = 0; j < gameMap.getWidth(); j++) {
+                if (gameMap.getAt(i, j).getInitialContent() == 'G') {
+                    ghostHomeCells.add(gameMap.getAt(i, j));
+                }
+            }
+        }
+
+        if (!ghostHomeCells.isEmpty()) {
+            // Si la carte a une maison, on respawn dedans
+            Cell home = ghostHomeCells.get(RANDOM.nextInt(ghostHomeCells.size()));
+            ghost.setX(home.getColumn() * spriteStore.getSpriteSize());
+            ghost.setY(home.getRow() * spriteStore.getSpriteSize());
+        } else {
+            // Sinon (carte aléatoire sans 'G'), on respawn aléatoirement
+            List<Cell> spawnableCells = gameMap.getEmptyCells();
+            if (!spawnableCells.isEmpty()) {
+                Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
+                ghost.setX(cell.getColumn() * spriteStore.getSpriteSize());
+                ghost.setY(cell.getRow() * spriteStore.getSpriteSize());
+            }
+        }
+    }
+
+    private void spawnRandomBonus() {
+        List<Cell> emptyCells = gameMap.getEmptyCells();
+        if (emptyCells.isEmpty()) {
+            return;
+        }
+
+        Cell cell = emptyCells.get(RANDOM.nextInt(emptyCells.size()));
+        double x = cell.getColumn() * spriteStore.getSpriteSize();
+        double y = cell.getRow() * spriteStore.getSpriteSize();
+
+        Bonus bonus;
+        if (RANDOM.nextBoolean()) {
+            Sprite appleSprite = spriteStore.getSprite("bonus/apple");
+            bonus = new Bonus(this, x, y, appleSprite, new Apple());
+        } else {
+            Sprite galaxianSprite = spriteStore.getSprite("bonus/galaxian");
+            bonus = new Bonus(this, x, y, galaxianSprite, new Teleporter());
+        }
+
+        addAnimated(bonus);
+    }
 }

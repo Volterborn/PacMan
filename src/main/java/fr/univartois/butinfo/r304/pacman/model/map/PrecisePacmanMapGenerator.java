@@ -16,9 +16,11 @@ public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
     /**
      * Un plan textuel de la carte.
      * 'W': Mur
-     * '.': Chemin qui contiendra une pac-gomme
-     * ' ': Espace vide (maison des fantômes ou tunnels)
+     * '.': Chemin + Pac-gomme
+     * ' ': Espace vide
      * 'O': Super Pac-Gomme
+     * 'P': Spawn Pac-Man (contient vide au départ)
+     * 'G': Spawn Fantôme (contient vide au départ)
      */
     public static final String[] LAYOUT = {
             "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -31,15 +33,15 @@ public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
             "WWWWWW.WWWWW WW WWWWW.WWWWWW",
             "WWWWWW.WW..........WW.WWWWWW",
             "WWWWWW.WW.WWW  WWW.WW.WWWWWW",
-            "WWWWWW.WW.W      W.WW.WWWWWW",
-            "      ....W      W....      ",
+            "WWWWWW.WW.WGGGGGGW.WW.WWWWWW",
+            "      ....WGGGGGGW....      ",
             "WWWWWW.WW.W      W.WW.WWWWWW",
             "WWWWWW.WW.WWWWWWWW.WW.WWWWWW",
             "WWWWWW.WW..........WW.WWWWWW",
             "WWWWWW.WW WWWWWWWW WW.WWWWWW",
             "W............WW............W",
             "W.WWWW.WWWWW.WW.WWWWW.WWWW.W",
-            "WO..WW................WW..OW",
+            "WO..WW.......P........WW..OW",
             "WWW.WW.W.WWWWWWWWWW.W.WW.WWW",
             "W......W.....WW.....W......W",
             "W.WWWWWWWWWW.WW.WWWWWWWWWW.W",
