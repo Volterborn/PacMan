@@ -470,19 +470,19 @@ public final class PacmanGame {
 
         switch (currentDirection) {
             case UP:
-                    player.setVerticalSpeed(-DEFAULT_SPEED);
+                    player.setVerticalSpeed(-speed);
                     break;
 
             case DOWN:
-                    player.setVerticalSpeed(DEFAULT_SPEED);
+                    player.setVerticalSpeed(speed);
                     break;
 
             case LEFT:
-                    player.setHorizontalSpeed(-DEFAULT_SPEED);
+                    player.setHorizontalSpeed(-speed);
                     break;
 
             case RIGHT:
-                    player.setHorizontalSpeed(DEFAULT_SPEED);
+                    player.setHorizontalSpeed(speed);
                     break;
 
             default:

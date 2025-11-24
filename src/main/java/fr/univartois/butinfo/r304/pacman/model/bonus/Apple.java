@@ -15,7 +15,7 @@ public class Apple implements IBonusStrategy {
      */
     @Override
     public void appliquerEffet(PacmanGame game) {
-        game.getPlayer().setSpeedFactor(2);
+        game.getPlayer().setSpeedFactor(2.0);
 
         PauseTransition pause = new PauseTransition(Duration.seconds(10));
 
