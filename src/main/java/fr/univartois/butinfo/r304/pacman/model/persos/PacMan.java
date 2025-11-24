@@ -6,6 +6,7 @@ import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 import fr.univartois.butinfo.r304.pacman.model.animated.AbstractAnimated;
 
@@ -23,11 +24,24 @@ public class PacMan extends AbstractAnimated {
      */
     private final IntegerProperty score;
 
+    /**
+     * Le facteur de vitesse (1.0 = normal, 2.0 = double vitesse).
+     */
+    private final DoubleProperty speedFactor = new SimpleDoubleProperty(1.0);
+
     public PacMan(PacmanGame game, double xPosition, double yPosition, Sprite sprite, IntegerProperty lives, IntegerProperty score) {
         super(game, xPosition, yPosition, sprite);
         this.lives = lives;
         this.score = score;
 
+    }
+
+    public void setSpeedFactor(double factor) {
+        this.speedFactor.set(factor);
+    }
+
+    public double getSpeedFactor() {
+        return speedFactor.get();
     }
 
     /**

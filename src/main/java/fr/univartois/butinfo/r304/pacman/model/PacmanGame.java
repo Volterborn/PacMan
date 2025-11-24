@@ -20,7 +20,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import fr.univartois.butinfo.r304.pacman.model.bonus.Apple;
 import fr.univartois.butinfo.r304.pacman.model.bonus.Bonus;
+import fr.univartois.butinfo.r304.pacman.model.bonus.Teleporter;
 import fr.univartois.butinfo.r304.pacman.model.bonus.mega_gommes;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
@@ -127,6 +129,11 @@ public final class PacmanGame {
      * La direction actuelle de Pac-Man.
      */
     private Direction currentDirection = Direction.NONE;
+
+    /**
+     * Nombre de gum mangées
+     */
+    private int gumsEatenCount = 0;
 
     /**
      * Crée une nouvelle instance de PacmanGame.
@@ -241,25 +248,44 @@ public final class PacmanGame {
         nbGums = 0;
         Sprite pacGumSprite = spriteStore.getSprite("pacgum");
         Sprite superPacGumSprite = spriteStore.getSprite("megagum");
+
         for (Cell cell : gameMap.getEmptyCells()) {
             double x = cell.getColumn() * spriteStore.getSpriteSize();
             double y = cell.getRow() * spriteStore.getSpriteSize();
 
-            if (RANDOM.nextDouble() < 0.02) {
-                Bonus bonus = new Bonus(this, x, y, superPacGumSprite, new mega_gommes());
-                addAnimated(bonus);
+            // On récupère ce que le générateur a prévu pour cette case
+            char type = cell.getInitialContent();
 
-                if (bonus.estObligatoire()) {
-                    nbGums++;
-                }
+            if (type == 'O') {
+                // C'est une Super-Gomme définie par le plan
+                Bonus gum = new Bonus(this, x, y, superPacGumSprite, new mega_gommes());
+                addAnimated(gum);
+                nbGums++;
 
-            } else {
-                // Les pac-gommes classiques comptent toujours
+            } else if (type == '.') {
+                // C'est une Gomme normale définie par le plan
                 pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
                 addAnimated(gum);
                 nbGums++;
+
+            } else if (type == ' ') {}
+
+            else {
+                if (RANDOM.nextDouble() < 0.02) {
+                    Bonus bonus = new Bonus(this, x, y, superPacGumSprite, new mega_gommes());
+                    addAnimated(bonus);
+
+                    if (bonus.estObligatoire()) {
+                        nbGums++;
+                    }
+
+                } else {
+                    pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
+                    addAnimated(gum);
+                    nbGums++;
+                }
+                nbGums++;
             }
-            nbGums++;
         }
     }
 
@@ -390,6 +416,9 @@ public final class PacmanGame {
      */
     private void applyCurrentDirection() {
         stopMoving();
+
+        double speed = DEFAULT_SPEED * player.getSpeedFactor();
+
         switch (currentDirection) {
             case UP:
                     player.setVerticalSpeed(-DEFAULT_SPEED);
@@ -577,6 +606,11 @@ public final class PacmanGame {
         removeAnimated(gum);
         player.addScore(10);
 
+        gumsEatenCount++;
+        if (gumsEatenCount % 70 == 0) {
+            spawnRandomBonus();
+        }
+
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
         }
@@ -659,5 +693,30 @@ public final class PacmanGame {
                 ghost.setY(spawnY);
             }
         }
+    }
+
+    private void spawnRandomBonus() {
+        List<Cell> emptyCells = gameMap.getEmptyCells();
+        if (emptyCells.isEmpty()) {
+            return; // Pas de place pour faire apparaître le bonus
+        }
+
+        // Choix d'une case vide aléatoire
+        Cell cell = emptyCells.get(RANDOM.nextInt(emptyCells.size()));
+        double x = cell.getColumn() * spriteStore.getSpriteSize();
+        double y = cell.getRow() * spriteStore.getSpriteSize();
+
+        Bonus bonus;
+        // Choix aléatoire du type de bonus (Pomme ou Téléporteur)
+        if (RANDOM.nextBoolean()) {
+            Sprite appleSprite = spriteStore.getSprite("bonus/apple");
+            bonus = new Bonus(this, x, y, appleSprite, new Apple());
+        } else {
+            Sprite galaxianSprite = spriteStore.getSprite("bonus/galaxian");
+            bonus = new Bonus(this, x, y, galaxianSprite, new Teleporter());
+        }
+
+        // Ajout du bonus au jeu
+        addAnimated(bonus);
     }
 }
