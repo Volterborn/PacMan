@@ -64,7 +64,7 @@ public final class GameMap {
      * Crée les cellules qui constituent cette carte.
      */
     private void init() {
-        Sprite sprite = new SpriteStore().getSprite("path");
+        Sprite sprite = SpriteStore.getInstance().getSprite("path");
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
                 cells[i][j] = new Cell(i, j, sprite);

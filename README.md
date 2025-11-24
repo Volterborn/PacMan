@@ -422,13 +422,15 @@ utilisation des ia :
 
 ### Jalon n°4 - TP n°6
 
-| Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)       |
-| ---------------------------------------------------- |------------------------| ---------- |-----------------|
-| Définition d'un seul `SpriteStore`                   |                        |            |                 |
-| Définition d'une seule instance quand c'est possible |                        |            |                 |
-| Ajout des bonus (préciser lesquels)                  | Strategy               |            | Aurora Thellier |
-| Ajout des bonus multiples                            |                        |            |                 |
-| Gestion des différents niveaux                       |                        |            |                 |
+
+| Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)     |
+| ---------------------------------------------------- |------------------------|------------|---------------|
+| Définition d'un seul `SpriteStore`                   | Singleton              | X          | Ringard Alexy |
+| Définition d'une seule instance quand c'est possible | Singleton              | X           | Ringard Alexy |
+| Ajout des bonus (préciser lesquels)                  | Strategy               | X          | Aurora T.     |
+| Ajout des bonus multiples                            |                        |            |               |
+| Gestion des différents niveaux                       |                        |            |               |
+
 
 
 ### Jalon n°5 - TP n°7
