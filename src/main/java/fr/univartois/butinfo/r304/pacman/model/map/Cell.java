@@ -206,7 +206,6 @@ public final class Cell {
         spriteProperty.set(cell.getSprite());
         wallProperty.set(cell.getWall());
         imageProperty.bind(cell.getSprite().imageProperty());
-        // Note : On ne copie pas initialContent ici car replaceBy est souvent utilisé
         // pour poser un mur sur une case existante, et l'info du plan reste liée à la position.
     }
 

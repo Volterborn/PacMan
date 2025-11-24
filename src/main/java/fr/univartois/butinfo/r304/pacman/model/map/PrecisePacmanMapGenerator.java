@@ -55,6 +55,7 @@ public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
 
         GameMap gameMap = new GameMap(layoutHeight, layoutWidth);
 
+
         // Parcourt le plan pour construire la carte
         for (int row = 0; row < layoutHeight; row++) {
             // S'assure que la ligne actuelle est assez longue avant de la parcourir

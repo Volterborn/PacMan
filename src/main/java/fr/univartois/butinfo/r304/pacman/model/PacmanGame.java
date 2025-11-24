@@ -274,7 +274,6 @@ public final class PacmanGame {
                 nbGums++;
             }
         }
-        // ----------------------------------------------------------
     }
 
     public void reinit(SimpleIntegerProperty lives, SimpleIntegerProperty score) {
