@@ -56,11 +56,18 @@ public final class Cell {
     private final ObjectProperty<Image> imageProperty = new SimpleObjectProperty<>();
 
     /**
+     * Le caractère du plan représentant le contenu initial de cette cellule.
+     * Par défaut '?' signifie que le générateur n'a rien précisé.
+     */
+    private char initialContent = '?';
+
+    /**
      * Crée une nouvelle instance de Cell.
      * La cellule créée est initialement vide.
      *
      * @param row La ligne où se trouve la cellule sur la carte.
      * @param column La colonne où se trouve la cellule sur la carte.
+     * @param sprite Le sprite par défaut (chemin).
      */
     protected Cell(int row, int column, Sprite sprite) {
         this.row = row;
@@ -70,16 +77,7 @@ public final class Cell {
     }
 
     /**
-     * Crée une nouvelle instance de Cell.
-     *
-     * @param sprite La représentation du contenu initial de la cellule.
-     */
-    //public Cell() {
-
-    //}
-
-    /**
-     * Crée une nouvelle instance de cell.
+     * Crée une nouvelle instance de cell contenant un mur.
      *
      * @param wall Le mur initialement présent sur la cellule.
      */
@@ -182,6 +180,24 @@ public final class Cell {
     }
 
     /**
+     * Définit le caractère initial du plan pour cette cellule.
+     *
+     * @param content Le caractère (ex: 'O', '.', ' ').
+     */
+    public void setInitialContent(char content) {
+        this.initialContent = content;
+    }
+
+    /**
+     * Récupère le caractère initial du plan.
+     *
+     * @return Le caractère défini par le générateur.
+     */
+    public char getInitialContent() {
+        return initialContent;
+    }
+
+    /**
      * Remplace le contenu de cette cellule par celui d'une autre cellule.
      *
      * @param cell La cellule dont le contenu doit être copié dans cette cellule.
@@ -190,6 +206,7 @@ public final class Cell {
         spriteProperty.set(cell.getSprite());
         wallProperty.set(cell.getWall());
         imageProperty.bind(cell.getSprite().imageProperty());
+        // pour poser un mur sur une case existante, et l'info du plan reste liée à la position.
     }
 
 }

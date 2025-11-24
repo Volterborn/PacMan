@@ -16,9 +16,11 @@ public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
     /**
      * Un plan textuel de la carte.
      * 'W': Mur
-     * '.': Chemin qui contiendra une pac-gomme
-     * ' ': Espace vide (maison des fantômes ou tunnels)
-     * TOUTES LES LIGNES DOIVENT AVOIR LA MÊME LONGUEUR.
+     * '.': Chemin + Pac-gomme
+     * ' ': Espace vide
+     * 'O': Super Pac-Gomme
+     * 'P': Spawn Pac-Man (contient vide au départ)
+     * 'G': Spawn Fantôme (contient vide au départ)
      */
     public static final String[] LAYOUT = {
             "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -29,17 +31,17 @@ public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
             "W.WWWW.WW.WWWWWWWW.WW.WWWW.W",
             "W......WW....WW....WW......W",
             "WWWWWW.WWWWW WW WWWWW.WWWWWW",
-            "     W.WW..........WW.W     ",
-            "     W.WW.WWW--WWW.WW.W     ",
+            "WWWWWW.WW..........WW.WWWWWW",
+            "WWWWWW.WW.WWW  WWW.WW.WWWWWW",
+            "WWWWWW.WW.WGGGGGGW.WW.WWWWWW",
+            "      ....WGGGGGGW....      ",
             "WWWWWW.WW.W      W.WW.WWWWWW",
-            "      ....W      W....      ",
-            "WWWWWW.WW.W      W.WW.WWWWWW",
-            "     W.WW.WWWWWWWW.WW.W     ",
-            "     W.WW..........WW.W     ",
+            "WWWWWW.WW.WWWWWWWW.WW.WWWWWW",
+            "WWWWWW.WW..........WW.WWWWWW",
             "WWWWWW.WW WWWWWWWW WW.WWWWWW",
             "W............WW............W",
             "W.WWWW.WWWWW.WW.WWWWW.WWWW.W",
-            "WO..WW................WW..OW",
+            "WO..WW.......P........WW..OW",
             "WWW.WW.W.WWWWWWWWWW.W.WW.WWW",
             "W......W.....WW.....W......W",
             "W.WWWWWWWWWW.WW.WWWWWWWWWW.W",
@@ -55,6 +57,7 @@ public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
 
         GameMap gameMap = new GameMap(layoutHeight, layoutWidth);
 
+
         // Parcourt le plan pour construire la carte
         for (int row = 0; row < layoutHeight; row++) {
             // S'assure que la ligne actuelle est assez longue avant de la parcourir
@@ -63,7 +66,12 @@ public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
                 // Vérifie si la colonne est valide pour la ligne actuelle
                 if (col < currentRow.length()) {
                     char element = currentRow.charAt(col);
-                    // Place un mur si le caractère est 'W' ou '-' (porte)
+
+                    // On informe la cellule de ce qu'elle est censée contenir selon le plan
+                    gameMap.getAt(row, col).setInitialContent(element);
+                    // ------------------------
+
+                    // Place un mur si le caractère est 'W' ou '-'
                     if (element == 'W' || element == '-') {
                         gameMap.setAt(row, col, new Cell(new Wall(wallSprite)));
                     }
