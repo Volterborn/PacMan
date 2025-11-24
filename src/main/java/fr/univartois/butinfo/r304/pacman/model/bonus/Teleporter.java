@@ -1,6 +1,7 @@
 package fr.univartois.butinfo.r304.pacman.model.bonus;
 
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
+import fr.univartois.butinfo.r304.pacman.model.persos.etat.GhostWrapper;
 import fr.univartois.dpprocessor.designpatterns.strategy.StrategyDesignPattern;
 import fr.univartois.dpprocessor.designpatterns.strategy.StrategyParticipant;
 
@@ -12,7 +13,9 @@ public class Teleporter implements IBonusStrategy {
 
     @Override
     public void appliquerEffet(PacmanGame game) {
-        game.ramenerFantomeAuSpawn();
+        for(GhostWrapper ghost : game.ghosts) {
+            game.ramenerFantomeAuSpawn(ghost.getGhost());
+        }
     }
 
     @Override
