@@ -239,18 +239,40 @@ public final class PacmanGame {
         nbGums = 0;
         Sprite pacGumSprite = spriteStore.getSprite("pacgum");
         Sprite superPacGumSprite = spriteStore.getSprite("megagum");
+
         for (Cell cell : gameMap.getEmptyCells()) {
             double x = cell.getColumn() * spriteStore.getSpriteSize();
             double y = cell.getRow() * spriteStore.getSpriteSize();
 
-            if(RANDOM.nextDouble() < 0.02){
-                mega_gommes gum = new mega_gommes(this, x, y , superPacGumSprite);
+            // On récupère ce que le générateur a prévu pour cette case
+            char type = cell.getInitialContent();
+
+            if (type == 'O') {
+                // C'est une Super-Gomme définie par le plan
+                mega_gommes gum = new mega_gommes(this, x, y, superPacGumSprite);
                 addAnimated(gum);
-            }else {
+                nbGums++;
+
+            } else if (type == '.') {
+                // C'est une Gomme normale définie par le plan
                 pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
                 addAnimated(gum);
+                nbGums++;
+
+            } else if (type == ' ') {
+                // On ne met rien.
+
+            } else {
+                // On garde l'ancienne logique aléatoire comme solution de secours
+                if (RANDOM.nextDouble() < 0.02) {
+                    mega_gommes gum = new mega_gommes(this, x, y, superPacGumSprite);
+                    addAnimated(gum);
+                } else {
+                    pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
+                    addAnimated(gum);
+                }
+                nbGums++;
             }
-            nbGums++;
         }
     }
 
@@ -305,7 +327,7 @@ public final class PacmanGame {
         // centre d'une case, au lieu de vérifier s'il est exactement dessus.
         double tolerance = (DEFAULT_SPEED * 16. / 1000.) / 2.;
         boolean isAligned = (Math.abs(x % spriteSize) < tolerance || Math.abs(x % spriteSize - spriteSize) < tolerance) &&
-                            (Math.abs(y % spriteSize) < tolerance || Math.abs(y % spriteSize - spriteSize) < tolerance);
+                (Math.abs(y % spriteSize) < tolerance || Math.abs(y % spriteSize - spriteSize) < tolerance);
 
         if (isAligned) {
             // On recale Pac-Man sur la grille pour corriger les imprécisions.
@@ -319,7 +341,7 @@ public final class PacmanGame {
                 currentDirection = requestedDirection;
                 requestedDirection = Direction.NONE;
 
-            // Sinon, on vérifie si on peut continuer dans la direction actuelle.
+                // Sinon, on vérifie si on peut continuer dans la direction actuelle.
             } else if (!isMovePossible(currentDirection)) {
                 // Si on ne peut pas, c'est qu'on est face à un mur. On s'arrête.
                 currentDirection = Direction.NONE;
@@ -383,20 +405,20 @@ public final class PacmanGame {
         stopMoving();
         switch (currentDirection) {
             case UP:
-                    player.setVerticalSpeed(-DEFAULT_SPEED);
-                    break;
+                player.setVerticalSpeed(-DEFAULT_SPEED);
+                break;
 
             case DOWN:
-                    player.setVerticalSpeed(DEFAULT_SPEED);
-                    break;
+                player.setVerticalSpeed(DEFAULT_SPEED);
+                break;
 
             case LEFT:
-                    player.setHorizontalSpeed(-DEFAULT_SPEED);
-                    break;
+                player.setHorizontalSpeed(-DEFAULT_SPEED);
+                break;
 
             case RIGHT:
-                    player.setHorizontalSpeed(DEFAULT_SPEED);
-                    break;
+                player.setHorizontalSpeed(DEFAULT_SPEED);
+                break;
 
             default:
                 break;
