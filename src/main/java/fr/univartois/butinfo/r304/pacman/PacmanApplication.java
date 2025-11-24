@@ -33,7 +33,7 @@ public final class PacmanApplication extends Application {
 
         // Création du jeu, que l'on lie au contrôleur.
         PacmanGame game = new PacmanGame(
-                GAME_WIDTH, GAME_HEIGHT, new SpriteStore(), NB_GHOSTS);
+                GAME_WIDTH, GAME_HEIGHT, SpriteStore.getInstance(), NB_GHOSTS);
         controller.setGame(game);
         game.setController(controller);
 
