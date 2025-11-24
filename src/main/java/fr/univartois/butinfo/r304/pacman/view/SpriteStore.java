@@ -43,6 +43,19 @@ public final class SpriteStore implements ISpriteStore {
      */
     private final Map<String, Sprite> spriteCache = new HashMap<>();
 
+    private static SpriteStore instance;
+
+    public static SpriteStore getInstance() {
+        if (instance == null) {
+            instance = new SpriteStore();
+        }
+        return instance;
+    }
+
+    private SpriteStore() {
+        
+    }
+
     /*
      * (non-Javadoc)
      *
