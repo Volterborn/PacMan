@@ -409,16 +409,16 @@ utilisation des ia :
 
 ### Jalon n°3 - TP n°5
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)     |
-| ------------------------------------------ |------------------------|-----------|---------------|
-| Pac-Man vulnérable                         |                        |           |               |
-| Pac-Man invulnérable                       |                        |           |               |
-| Fantômes vulnérables                       | Etat                   | X         | Ringard Alexy |
-| Fantômes fuyants                           |                        |           |               |
-| Fantômes presque invulnérables             |                        |           |               |
-| Fantômes invulnérables                     | Etat                   | X         | Ringard Alexy |
-| Réutilisation des fantômes existants       |                        |           |               |
-| Ajout des méga-gommes                      | Decorateur             | X         | Ringard Alexy |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ?                                                                         | Auteur(s)           |
+| ------------------------------------------ |------------------------|------------------------------------------------------------------------------------|---------------------|
+| Pac-Man vulnérable                         | Etat                   | X                                                                                  | De Massary Gauthier |
+| Pac-Man invulnérable                       | Etat                   | X                                                                                  | De Massary Gauthier |
+| Fantômes vulnérables                       | Etat                   | X                                                                                  | Ringard Alexy       |
+| Fantômes fuyants                           | Strategie              | reste dans les corners par moment...                                               | De Massary Gauthier |
+| Fantômes presque invulnérables             | Etat                   | X                                                                                  | De Massary Gauthier |
+| Fantômes invulnérables                     | Etat                   | X                                                                                  | Ringard Alexy       |
+| Réutilisation des fantômes existants       | Etat                   | faire une animation (nouvelle état?)<br/> definir un spawn fixe pour les fantomes? | De Massary Gauthier |
+| Ajout des méga-gommes                      | Decorateur             | X                                                                                  | Ringard Alexy       |
 
 ### Jalon n°4 - TP n°6
 
