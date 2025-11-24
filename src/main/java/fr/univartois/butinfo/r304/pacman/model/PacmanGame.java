@@ -626,4 +626,38 @@ public final class PacmanGame {
         return null;
     }
 
+    /**
+     * Téléporte tous les fantômes vers la case vide la plus proche du centre.
+     * Si le centre est un bloc de mur : déplace au couloir le plus proche
+     */
+    public void ramenerFantomeAuSpawn() {
+        double centerX = width / 2.0;
+        double centerY = height / 2.0;
+
+        Cell bestCell = null;
+        double minDistance = Double.MAX_VALUE;
+
+        for (Cell cell : gameMap.getEmptyCells()) {
+            double cellX = cell.getColumn() * spriteStore.getSpriteSize();
+            double cellY = cell.getRow() * spriteStore.getSpriteSize();
+
+            double distance = Math.sqrt(Math.pow(cellX - centerX, 2) + Math.pow(cellY - centerY, 2));
+
+            if (distance < minDistance) {
+                minDistance = distance;
+                bestCell = cell;
+            }
+        }
+
+        if (bestCell != null) {
+            double spawnX = bestCell.getColumn() * spriteStore.getSpriteSize();
+            double spawnY = bestCell.getRow() * spriteStore.getSpriteSize();
+
+            for (GhostWrapper wrapper : this.ghosts) {
+                Ghost ghost = wrapper.getGhost();
+                ghost.setX(spawnX);
+                ghost.setY(spawnY);
+            }
+        }
+    }
 }
