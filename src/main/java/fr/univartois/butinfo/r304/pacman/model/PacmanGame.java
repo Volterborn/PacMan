@@ -21,10 +21,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import fr.univartois.butinfo.r304.pacman.model.bonus.Apple;
-import fr.univartois.butinfo.r304.pacman.model.bonus.Bonus;
-import fr.univartois.butinfo.r304.pacman.model.bonus.Teleporter;
-import fr.univartois.butinfo.r304.pacman.model.bonus.mega_gommes;
+import fr.univartois.butinfo.r304.pacman.model.bonus.*;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
 import fr.univartois.butinfo.r304.pacman.model.map.IMapGeneratorStrategy;
@@ -659,6 +656,9 @@ public final class PacmanGame {
         if (gumsEatenCount % 70 == 0) {
             spawnRandomBonus();
         }
+        if (gumsEatenCount % 140 == 0) {
+            spawnSuperBonus();
+        }
 
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
@@ -757,6 +757,22 @@ public final class PacmanGame {
             Sprite galaxianSprite = spriteStore.getSprite("bonus/galaxian");
             bonus = new Bonus(this, x, y, galaxianSprite, new Teleporter());
         }
+
+        addAnimated(bonus);
+    }
+
+    private void spawnSuperBonus(){
+        List<Cell> emptyCells = gameMap.getEmptyCells();
+        if (emptyCells.isEmpty()) {
+            return;
+        }
+
+        Cell cell = emptyCells.get(RANDOM.nextInt(emptyCells.size()));
+        double x = cell.getColumn() * spriteStore.getSpriteSize();
+        double y = cell.getRow() * spriteStore.getSpriteSize();
+
+        Sprite appleSprite = spriteStore.getSprite("bonus/bell");
+        Bonus bonus = new Bonus(this, x, y, appleSprite, new SuperBonus());
 
         addAnimated(bonus);
     }
