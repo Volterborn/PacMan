@@ -48,7 +48,7 @@ public final class PacmanApplication extends Application {
         // On remplace game.prepare() par game.start().
         // La méthode start() s'occupe de tout initialiser (y compris prepare())
         // et de lancer la boucle d'animation.
-        game.start();
+        game.prepare();
     }
 
     public static void main(String[] args) {
