@@ -1,16 +1,13 @@
 package fr.univartois.butinfo.r304.pacman.model.persos;
-import fr.univartois.butinfo.r304.pacman.controller.PacmanController;
-import fr.univartois.butinfo.r304.pacman.model.IAnimated;
+
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleDoubleProperty;
-import javafx.beans.property.SimpleIntegerProperty;
 import fr.univartois.butinfo.r304.pacman.model.animated.AbstractAnimated;
-
-import java.util.List;
+import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 
 public class PacMan extends AbstractAnimated {
 
@@ -29,11 +26,15 @@ public class PacMan extends AbstractAnimated {
      */
     private final DoubleProperty speedFactor = new SimpleDoubleProperty(1.0);
 
+    /**
+     * La rotation actuelle de Pac-Man en degrés.
+     */
+    private final DoubleProperty rotation = new SimpleDoubleProperty(0);
+
     public PacMan(PacmanGame game, double xPosition, double yPosition, Sprite sprite, IntegerProperty lives, IntegerProperty score) {
         super(game, xPosition, yPosition, sprite);
         this.lives = lives;
         this.score = score;
-
     }
 
     public void setSpeedFactor(double factor) {
@@ -43,14 +44,6 @@ public class PacMan extends AbstractAnimated {
     public double getSpeedFactor() {
         return speedFactor.get();
     }
-
-    /**
-     * Crée une nouvelle instance de Pac-Man avec un nombre de vies initial
-     * et un score de départ à 0.
-     *
-     * @param initialLives Le nombre de vies de départ.
-     */
-
 
     /**
      * Donne la valeur actuelle des vies de Pac-Man.
@@ -101,7 +94,29 @@ public class PacMan extends AbstractAnimated {
      * Réduit le nombre de vies de Pac-Man de 1.
      */
     public void loseLife() {
-        lives.set(getLives()-1);
+        lives.set(getLives() - 1);
+    }
+
+    /**
+     * Donne la propriété de rotation de Pac-Man.
+     *
+     * @return La propriété de rotation.
+     */
+    public DoubleProperty rotateProperty() {
+        return rotation;
+    }
+
+    /**
+     * Met à jour la rotation de Pac-Man.
+     *
+     * @param angle L'angle en degrés.
+     */
+    public void setRotation(double angle) {
+        this.rotation.set(angle);
+    }
+
+    public double getRotation() {
+        return rotation.get();
     }
 
     @Override
@@ -118,9 +133,10 @@ public class PacMan extends AbstractAnimated {
     public void onCollisionWithGhost(Ghost ghost) {
         game.handlePlayerGhostCollision(ghost);
     }
-        @Override
-        public void onCollisionWithPac_gommes (pac_gommes pac){
-            game.pacGumEaten(pac);
+
+    @Override
+    public void onCollisionWithPac_gommes(pac_gommes pac) {
+        game.pacGumEaten(pac);
     }
 
-    }
+}
