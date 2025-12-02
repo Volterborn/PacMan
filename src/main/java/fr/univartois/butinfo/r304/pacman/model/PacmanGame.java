@@ -212,7 +212,6 @@ public final class PacmanGame {
      * Démarre la partie de Pac-Man.
      */
     public void start() {
-        prepare();
         createAnimated();
         initStatistics();
         this.animation = new GameAnimation(this, movingObjects, animatedObjects);
@@ -640,6 +639,10 @@ public final class PacmanGame {
         }
         animatedObjects.clear();
         movingObjects.clear();
+    }
+
+    public void clear(){
+        clearAnimated();
     }
 
     /**
