@@ -409,31 +409,8 @@ public final class PacmanGame {
             // Le fantôme est mangé
             player.addScore(200);
 
-
-            // On cherche toutes les cellules qui sont des maisons de fantômes ('G')
-            List<Cell> ghostHomeCells = new ArrayList<>();
-            for (int i = 0; i < gameMap.getHeight(); i++) {
-                for (int j = 0; j < gameMap.getWidth(); j++) {
-                    if (gameMap.getAt(i, j).getInitialContent() == 'G') {
-                        ghostHomeCells.add(gameMap.getAt(i, j));
-                    }
-                }
-            }
-
-            if (!ghostHomeCells.isEmpty()) {
-                // Si la carte a une maison, on respawn dedans
-                Cell home = ghostHomeCells.get(RANDOM.nextInt(ghostHomeCells.size()));
-                ghost.setX(home.getColumn() * spriteStore.getSpriteSize());
-                ghost.setY(home.getRow() * spriteStore.getSpriteSize());
-            } else {
-                // Sinon (carte aléatoire sans 'G'), on respawn aléatoirement
-                List<Cell> spawnableCells = gameMap.getEmptyCells();
-                if (!spawnableCells.isEmpty()) {
-                    Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
-                    ghost.setX(cell.getColumn() * spriteStore.getSpriteSize());
-                    ghost.setY(cell.getRow() * spriteStore.getSpriteSize());
-                }
-            }
+            // J'utilise ta méthode existante pour ramener le fantôme au spawn 'G'
+            ramenerFantomeAuSpawn(ghost);
 
             wrapper.changeState(new InvulnerableEtat(this));
 
@@ -467,20 +444,24 @@ public final class PacmanGame {
 
         switch (currentDirection) {
             case UP:
-                    player.setVerticalSpeed(-speed);
-                    break;
+                player.setVerticalSpeed(-speed);
+                player.setRotation(270); // Rotation haut
+                break;
 
             case DOWN:
-                    player.setVerticalSpeed(speed);
-                    break;
+                player.setVerticalSpeed(speed);
+                player.setRotation(90); // Rotation bas
+                break;
 
             case LEFT:
-                    player.setHorizontalSpeed(-speed);
-                    break;
+                player.setHorizontalSpeed(-speed);
+                player.setRotation(180); // Rotation gauche
+                break;
 
             case RIGHT:
-                    player.setHorizontalSpeed(speed);
-                    break;
+                player.setHorizontalSpeed(speed);
+                player.setRotation(0); // Rotation droite
+                break;
 
             default:
                 break;
