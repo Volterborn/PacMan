@@ -364,7 +364,18 @@ class Ghost extends AbstractAnimated {
 }
 
 class Pacman extends AbstractAnimated {
+    - lives : IntegerProperty
+    - score : IntegerProperty
+    - speedFactor : DoubleProperty 
     + Pacman(game : PacmanGame, xPosition : double, yPosition : double, sprite : Sprite)
+    + setSpeedFactor(factor : double) : void
+    + getSpeedFactor() : double
+    + getLives() : int
+    + livesProperty() : IntegerProperty
+    + getScore() : int
+    + scoreProperty() : IntegerProperty
+    + addScore(points : int) : void
+    + loseLife() : void
     + onCreation() : void
     + onCollisionWith(other : IAnimated) : void
 }
@@ -373,9 +384,116 @@ interface IMapGeneratorStrategy {
     + generateMap(height : int, width : int) : GameMap
 }
 
+class Apple implements IBonusStrategy {
+    + appliquerEffet(game : PacmanGame) : void
+    + estObligatoire() : boolean
+}
 
+class Bonus extends AbstractAnimated {
+    - bonusStrategy : IBonusStrategy
+    + Bonus(game : PacmanGame, xPosition : double, yPosition : double, sprite : Sprite, bonusStrategy : IBonusStrategy)
+    + getBonusStrategy() : IBonusStrategy
+    + estObligatoire() : boolean
+    + onCollisionWithPacman() : void
+}
 
+class mega_gommes extends Bonus {
+    + appliquerEffet(game : PacmanGame): void
+    + estObligatoire() : boolean
+}
+interface IBonusStrategy {
+    + appliquerEffet(game : PacmanGame) : void
+    + estObligatoire() : boolean
+}
+class SuperBonus implements IBonusStrategy { 
+    - random : Random
+    - bonusList : List<IBonusStrategy>
+    + SuperBonus()
+    + appliquerEffet(game : PacmanGame) : void
+    + estObligatoire() : boolean
+}
+class Teleporter implements IBonusStrategy {
+    + appliquerEffet(game : PacmanGame) : void
+    + estObligatoire() : boolean
+}
+class BlinkingEtat implements GhostState {
+  - game : PacmanGame
+  - duration : long
+  - startTime : long
+  - SPEED_FACTOR : double = 0.5
+  - AFRAID_SPRITES_NAMES : List<String>
+  + BlinkingEtat(game : PacmanGame, duration : long)
+  + handlePacManCollision(ghost : Ghost) : void
+  + getSprite() : sprite
+  + getSpeedFactor() : double
+  + onStateEnter(ghost : Ghost) : void
+  + onStateEnd(ghost : Ghost) : void
+  + getDurationMs() : long
+  + getStartTime() : long
+}
 
+interface GhostState {
+    + handlePacManCollision(ghost : Ghost) : void
+    + getSprite() : Sprite
+    + getSpeedFactor() : double
+    + onStateEnter(ghost : Ghost) : void
+    + onStateEnd(ghost : Ghost) : void
+}
+class GhostWrapper {
+    - ghost : Ghost 
+    - currentState : GhostState
+    - game : PacmanGame
+    - BLINKING_DURATION_MS : long
+    - showAfraidSprite : boolean
+    - blinkCounter : int
+    + GhostWrapper(ghost : Ghost, game : PacmanGame)
+    + getSpriteForCurrentState() : Sprite
+    + updateSpriteAndSpeed() : void
+    + changeState(newState : GhostState) : void
+    + onStep(delta : long) : void
+    + handlePacManCollision() : void
+    + getGhost() : Ghost
+    + getGhostCurrent() : GhostState
+}
+
+class InvulnerableEtat implements GhostState {
+  - game : PacmanGame
+  - speedFactor : double
+  - RANDOM_DURATION_MS : long
+  - startTime : long
+  - isRandomPhase : boolean
+  + InvulnerableEtat(game : PacmanGame)
+  + handlePacManCollision(ghost : Ghost) : void
+  + getSprite() : sprite
+  + getSpeedFactor() : double
+  + onStateEnter(ghost : Ghost) : void
+  + onStateEnd(ghost : Ghost) : void
+  + isRandomPhase() : boolean
+  + setRandomPhase(randomPhase : boolean) : void
+  + getStartTime() : long
+}
+
+class VulnerableEtat implements GhostState {
+  - game : PacmanGame
+  - durationMs : long
+  - startTime : long
+  - SPEED_FACTOR : double
+  - VULNERABLE_SPRITES_NAMES : List<String>
+  + VulnerableEtat(game : PacmanGame)
+  + handlePacManCollision(ghost : Ghost) : void
+  + getSprite() : sprite
+  + getSpeedFactor() : double
+  + onStateEnter(ghost : Ghost) : void
+  + onStateEnd(ghost : Ghost) : void
+  + getStartTime() : long
+  + getDurationMs() : long
+}
+
+MapGenerator o-- "1" IMapGeneratorStrategy
+MapGeneratorFactory ..> MapGenerator 
+Ghost o-- "1" Comportement
+Bonus o-- "1" IBonusStrategy
+SuperBonus o-- "*" IBonusStrategy
 PacmanController o-- "1" PacmanGame
 ```
 
