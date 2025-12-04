@@ -28,7 +28,6 @@ import fr.univartois.butinfo.r304.pacman.model.map.IMapGeneratorStrategy;
 import fr.univartois.butinfo.r304.pacman.model.map.MapGeneratorFactory;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
-import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.model.persos.etat.GhostWrapper;
 import fr.univartois.butinfo.r304.pacman.model.persos.etat.VulnerableEtat;
@@ -36,7 +35,6 @@ import fr.univartois.butinfo.r304.pacman.model.persos.etat.BlinkingEtat;
 import fr.univartois.butinfo.r304.pacman.model.persos.etat.InvulnerableEtat;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
-import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
 
 /**
@@ -252,8 +250,8 @@ public final class PacmanGame {
         Sprite pacGumSprite = spriteStore.getSprite("pacgum");
         Sprite superPacGumSprite = spriteStore.getSprite("megagum");
         for (Cell cell : gameMap.getEmptyCells()) {
-            double x = cell.getColumn() * spriteStore.getSpriteSize();
-            double y = cell.getRow() * spriteStore.getSpriteSize();
+            double x = (double) cell.getColumn() * spriteStore.getSpriteSize();
+            double y = (double) cell.getRow() * spriteStore.getSpriteSize();
             char type = cell.getInitialContent();
 
             if (type == 'O') {
@@ -371,8 +369,8 @@ public final class PacmanGame {
 
         if (isAligned) {
             // On recale Pac-Man sur la grille pour corriger les imprécisions.
-            double snappedX = Math.round(x / spriteSize) * spriteSize;
-            double snappedY = Math.round(y / spriteSize) * spriteSize;
+            double snappedX = (double) Math.round(x / spriteSize) * spriteSize;
+            double snappedY = (double) Math.round(y / spriteSize) * spriteSize;
             player.setX(snappedX);
             player.setY(snappedY);
 
@@ -730,8 +728,8 @@ public final class PacmanGame {
         }
 
         Cell cell = emptyCells.get(RANDOM.nextInt(emptyCells.size()));
-        double x = cell.getColumn() * spriteStore.getSpriteSize();
-        double y = cell.getRow() * spriteStore.getSpriteSize();
+        double x = (double) cell.getColumn() * spriteStore.getSpriteSize();
+        double y = (double) cell.getRow() * spriteStore.getSpriteSize();
 
         Bonus bonus;
         if (RANDOM.nextBoolean()) {
@@ -752,8 +750,8 @@ public final class PacmanGame {
         }
 
         Cell cell = emptyCells.get(RANDOM.nextInt(emptyCells.size()));
-        double x = cell.getColumn() * spriteStore.getSpriteSize();
-        double y = cell.getRow() * spriteStore.getSpriteSize();
+        double x = (double) cell.getColumn() * spriteStore.getSpriteSize();
+        double y = (double) cell.getRow() * spriteStore.getSpriteSize();
 
         Sprite appleSprite = spriteStore.getSprite("bonus/bell");
         Bonus bonus = new Bonus(this, x, y, appleSprite, new SuperBonus());

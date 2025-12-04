@@ -22,7 +22,7 @@ public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
      * 'P': Spawn Pac-Man (contient vide au départ)
      * 'G': Spawn Fantôme (contient vide au départ)
      */
-    public static final String[] LAYOUT = {
+    protected static final String[] LAYOUT = {
             "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
             "W............WW............W",
             "WOWWWW.WWWWW.WW.WWWWW.WWWWOW",

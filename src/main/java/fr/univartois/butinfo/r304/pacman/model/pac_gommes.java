@@ -14,7 +14,7 @@ public class pac_gommes extends AbstractAnimated {
 
     @Override
     public void onCollisionWith(IAnimated other) {
-
+        // Pas d'actions
     }
 
     @Override
@@ -31,6 +31,6 @@ public class pac_gommes extends AbstractAnimated {
 
     @Override
     public void onCollisionWithPac_gommes(pac_gommes gommes) {
-
+        // Pas d'actions
     }
 }

@@ -23,8 +23,8 @@ public class ComportementFuyard implements Comportement{
             return;
         }
         //Distance entre le joueur et le fantôme
-        double deltaX = pacman.getX() - ghost.getX();
-        double deltaY = pacman.getY() - ghost.getY();
+        double deltaX = (double) pacman.getX() - ghost.getX();
+        double deltaY = (double) pacman.getY() - ghost.getY();
         //Direction de déplacement en fonction de la distance entre le joueur et le fantôme
         double dirX = Math.signum(-deltaX);
         double dirY = Math.signum(-deltaY);

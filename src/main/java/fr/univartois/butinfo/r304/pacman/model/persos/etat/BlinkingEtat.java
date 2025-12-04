@@ -2,7 +2,6 @@ package fr.univartois.butinfo.r304.pacman.model.persos.etat;
 
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
-import fr.univartois.butinfo.r304.pacman.model.persos.comportements.ComportementFuyard;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 
 import java.util.List;

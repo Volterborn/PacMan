@@ -37,13 +37,16 @@ public class Bonus extends AbstractAnimated {
 
     @Override
     public void onCollisionWith(IAnimated other) {
+        // Pas d'actions
     }
 
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
+        // Pas d'actions
     }
 
     @Override
     public void onCollisionWithPac_gommes(pac_gommes gommes) {
+        // Pas d'actions
     }
 }

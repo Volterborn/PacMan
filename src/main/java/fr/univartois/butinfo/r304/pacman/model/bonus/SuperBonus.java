@@ -1,11 +1,8 @@
 package fr.univartois.butinfo.r304.pacman.model.bonus;
 
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
-import fr.univartois.butinfo.r304.pacman.model.persos.etat.GhostWrapper;
 import fr.univartois.dpprocessor.designpatterns.strategy.StrategyDesignPattern;
 import fr.univartois.dpprocessor.designpatterns.strategy.StrategyParticipant;
-import javafx.animation.PauseTransition;
-import javafx.util.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;

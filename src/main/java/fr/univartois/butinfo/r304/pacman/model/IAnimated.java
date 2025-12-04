@@ -23,7 +23,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.scene.image.Image;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
-import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
+
 
 /**
  * L'interface {@link IAnimated} définit le contrat des éléments du jeu dont la

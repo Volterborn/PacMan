@@ -3,11 +3,8 @@ package fr.univartois.butinfo.r304.pacman.model.persos.etat;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
 import fr.univartois.butinfo.r304.pacman.model.persos.comportements.ComportementAleatoire;
-import fr.univartois.butinfo.r304.pacman.model.persos.comportements.ComportementChasseur;
-import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 
-import java.util.List;
 
 public class InvulnerableEtat implements GhostState {
 
