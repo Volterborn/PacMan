@@ -66,13 +66,16 @@ public class Ghost extends AbstractAnimated {
 
     @Override
     public void onCollisionWithPacman(PacMan pacman) {
+        // Pas d'actions
     }
 
     @Override
     public void onCollisionWithGhost(Ghost ghost) {
+        // Pas d'actions
     }
 
     @Override
     public void onCollisionWithPac_gommes(pac_gommes gommes) {
+        // Pas d'actions
     }
 }

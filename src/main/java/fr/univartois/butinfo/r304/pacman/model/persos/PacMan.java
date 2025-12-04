@@ -102,6 +102,7 @@ public class PacMan extends AbstractAnimated {
      *
      * @return La propriété de rotation.
      */
+    @Override
     public DoubleProperty rotateProperty() {
         return rotation;
     }
