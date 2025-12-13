@@ -3,7 +3,7 @@ package fr.univartois.butinfo.r304.pacman.model.persos;
 import fr.univartois.butinfo.r304.pacman.model.IAnimated;
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
 import fr.univartois.butinfo.r304.pacman.model.animated.AbstractAnimated;
-import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
+import fr.univartois.butinfo.r304.pacman.model.bonus.pac_gommes;
 import fr.univartois.butinfo.r304.pacman.model.persos.comportements.Comportement;
 import fr.univartois.butinfo.r304.pacman.model.persos.comportements.ComportementAleatoire;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
