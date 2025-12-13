@@ -544,19 +544,19 @@ utilisation des ia :
 | Fonctionnalité                                       | Patron de Conception ? | Terminée ? | Auteur(s)     |
 | ---------------------------------------------------- |------------------------|------------|---------------|
 | Définition d'un seul `SpriteStore`                   | Singleton              | X          | Ringard Alexy |
-| Définition d'une seule instance quand c'est possible | Singleton              | X           | Ringard Alexy |
+| Définition d'une seule instance quand c'est possible | Singleton              | X          | Ringard Alexy |
 | Ajout des bonus (préciser lesquels)                  | Strategy               | X          | Aurora T.     |
-| Ajout des bonus multiples                            |                        |            |               |
+| Ajout des bonus multiples                            |                        | X          | Aurora T.     |
 | Gestion des différents niveaux                       |                        |            |               |
 
 
 
 ### Jalon n°5 - TP n°7
 
-| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s)                                     |
-| ------------------------------------------ | ---------------------- | ---------- | --------------------------------------------- |
-| Correction des avertissements              |                        |            |                                               |
-| Correction des défauts sur *SonarQube*     |                        |            |                                               |
-| Rangement des classes en paquetages        |                        |            |                                               |
-| Modularisation du projet                   |                        |            |                                               |
+| Fonctionnalité                             | Patron de Conception ? | Terminée ? | Auteur(s) |
+| ------------------------------------------ | ---------------------- |------------|-----------|
+| Correction des avertissements              |                        | X          | Alexy R.  |
+| Correction des défauts sur *SonarQube*     |                        | X          | Alexy R.  |
+| Rangement des classes en paquetages        |                        | X          | Alexy R.  |
+| Modularisation du projet                   |                        |            |           |
 

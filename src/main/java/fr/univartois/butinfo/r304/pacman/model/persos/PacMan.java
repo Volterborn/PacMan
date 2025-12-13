@@ -1,7 +1,7 @@
 package fr.univartois.butinfo.r304.pacman.model.persos;
 
 import fr.univartois.butinfo.r304.pacman.model.PacmanGame;
-import fr.univartois.butinfo.r304.pacman.model.pac_gommes;
+import fr.univartois.butinfo.r304.pacman.model.bonus.pac_gommes;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.IntegerProperty;
