@@ -18,6 +18,8 @@ package fr.univartois.butinfo.r304.pacman.model;
 
 import java.util.List;
 
+import fr.univartois.butinfo.r304.pacman.model.bonus.pac_gommes;
+import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
 import javafx.animation.AnimationTimer;
 
 /**
@@ -26,9 +28,14 @@ import javafx.animation.AnimationTimer;
  *
  * @author Romain Wallon
  *
- * @version 0.1.0
+ * @version 0.2.0
  */
 final class GameAnimation extends AnimationTimer {
+
+    /**
+     * La partie du jeu en cours.
+     */
+    private final PacmanGame game;
 
     /**
      * La liste des objets mobiles dans le jeu.
@@ -48,10 +55,12 @@ final class GameAnimation extends AnimationTimer {
     /**
      * Crée une nouvelle instance de GameAnimation.
      *
+     * @param game La partie du jeu en cours.
      * @param movingObjects La liste des objets mobiles dans le jeu.
      * @param animatedObjects La liste des objets animés dans le jeu.
      */
-    public GameAnimation(List<IAnimated> movingObjects, List<IAnimated> animatedObjects) {
+    public GameAnimation(PacmanGame game, List<IAnimated> movingObjects, List<IAnimated> animatedObjects) {
+        this.game = game;
         this.movingObjects = movingObjects;
         this.animatedObjects = animatedObjects;
     }
@@ -84,6 +93,9 @@ final class GameAnimation extends AnimationTimer {
         long delta = (now - previousTimestamp) / 1000000;
         previousTimestamp = now;
 
+        // On met à jour la direction du joueur.
+        game.updatePlayerDirection();
+
         // On vérifie l'état actuel des objets.
         updateObjects(delta);
         checkCollisions();
@@ -107,10 +119,19 @@ final class GameAnimation extends AnimationTimer {
     private void checkCollisions() {
         for (IAnimated moving : movingObjects) {
             for (IAnimated animated : animatedObjects) {
-                if ((moving != animated) && moving.isCollidingWith(animated)) {
-                    // On informe les deux objets qu'ils sont entrés en collision.
-                    moving.onCollisionWith(animated);
-                    animated.onCollisionWith(moving);
+                if (moving != animated) {
+                    boolean collision = false;
+                    if (moving instanceof PacMan && animated instanceof pac_gommes) {
+                        collision = moving.isOnSameCell(animated);
+                    } else {
+                        collision = moving.isCollidingWith(animated);
+                    }
+
+                    if (collision) {
+                        // On informe les deux objets qu'ils sont entrés en collision.
+                        moving.onCollisionWith(animated);
+                        animated.onCollisionWith(moving);
+                    }
                 }
             }
         }

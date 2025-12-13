@@ -16,6 +16,9 @@
 
 package fr.univartois.butinfo.r304.pacman.model.map;
 
+import fr.univartois.butinfo.r304.pacman.view.Sprite;
+import fr.univartois.butinfo.r304.pacman.view.SpriteStore;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,9 +64,10 @@ public final class GameMap {
      * Crée les cellules qui constituent cette carte.
      */
     private void init() {
+        Sprite sprite = SpriteStore.getInstance().getSprite("path");
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
-                cells[i][j] = new Cell(i, j);
+                cells[i][j] = new Cell(i, j, sprite);
             }
         }
     }

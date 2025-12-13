@@ -16,24 +16,36 @@
 
 package fr.univartois.butinfo.r304.pacman.model;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import fr.univartois.butinfo.r304.pacman.model.bonus.*;
 import fr.univartois.butinfo.r304.pacman.model.map.Cell;
 import fr.univartois.butinfo.r304.pacman.model.map.GameMap;
+import fr.univartois.butinfo.r304.pacman.model.map.IMapGeneratorStrategy;
+import fr.univartois.butinfo.r304.pacman.model.map.MapGeneratorFactory;
+import fr.univartois.butinfo.r304.pacman.model.persos.Ghost;
+import fr.univartois.butinfo.r304.pacman.model.persos.PacMan;
 import fr.univartois.butinfo.r304.pacman.view.ISpriteStore;
+import fr.univartois.butinfo.r304.pacman.model.persos.etat.GhostWrapper;
+import fr.univartois.butinfo.r304.pacman.model.persos.etat.VulnerableEtat;
+import fr.univartois.butinfo.r304.pacman.model.persos.etat.BlinkingEtat;
+import fr.univartois.butinfo.r304.pacman.model.persos.etat.InvulnerableEtat;
 import fr.univartois.butinfo.r304.pacman.view.Sprite;
 import javafx.animation.AnimationTimer;
+import javafx.beans.property.SimpleIntegerProperty;
 
 /**
  * La classe {@link PacmanGame} gère une partie du jeu Pac-Man.
  *
  * @author Romain Wallon
- *
- * @version 0.1.0
+ * @version 1.0.0 (Déplacement par grille)
  */
 public final class PacmanGame {
+
+    private int gumsEatenCount = 0;
 
     /**
      * Le génarateur de nombres aléatoires utilisé dans le jeu.
@@ -68,8 +80,7 @@ public final class PacmanGame {
     /**
      * Le personnage du joueur.
      */
-    // TODO Adaptez le type de cet attribut pour correspondre à votre implémentation.
-    private IAnimated player;
+    private PacMan player;
 
     /**
      * Le nombre de fantômes initialement dans le jeu.
@@ -94,7 +105,7 @@ public final class PacmanGame {
     /**
      * L'animation du jeu, qui s'assure que les différents objets évoluent.
      */
-    private final AnimationTimer animation = new GameAnimation(movingObjects, animatedObjects);
+    private AnimationTimer animation;
 
     /**
      * Le contrôleur du jeu.
@@ -102,12 +113,27 @@ public final class PacmanGame {
     private IPacmanController controller;
 
     /**
+     * La stratégie de génération de la carte, choisie au hasard.
+     */
+    private IMapGeneratorStrategy mapGeneratorStrategy;
+
+    /**
+     * La direction demandée par le joueur.
+     */
+    private Direction requestedDirection = Direction.NONE;
+
+    /**
+     * La direction actuelle de Pac-Man.
+     */
+    private Direction currentDirection = Direction.NONE;
+
+    /**
      * Crée une nouvelle instance de PacmanGame.
      *
      * @param gameWidth La largeur de la carte du jeu.
      * @param gameHeight La hauteur de la carte du jeu.
      * @param spriteStore L'instance de {@link ISpriteStore} permettant de créer les
-     *        {@link Sprite} du jeu.
+     * {@link Sprite} du jeu.
      * @param nbGhosts Le nombre de fantômes dans le jeu.
      */
     public PacmanGame(int gameWidth, int gameHeight, ISpriteStore spriteStore, int nbGhosts) {
@@ -115,6 +141,7 @@ public final class PacmanGame {
         this.height = gameHeight;
         this.spriteStore = spriteStore;
         this.nbGhosts = nbGhosts;
+        this.mapGeneratorStrategy = MapGeneratorFactory.createRandomGenerator();
     }
 
     /**
@@ -131,7 +158,7 @@ public final class PacmanGame {
      * jeu.
      *
      * @return L'instance de {@link ISpriteStore} permettant de créer les {@link Sprite}
-     *         du jeu.
+     * du jeu.
      */
     public ISpriteStore getSpriteStore() {
         return spriteStore;
@@ -155,6 +182,9 @@ public final class PacmanGame {
         return height;
     }
 
+    private static final long VULNERABLE_DURATION_MS = 7000;
+    public final List <GhostWrapper> ghosts = new CopyOnWriteArrayList<>();
+
     /**
      * Prépare une partie de Pac-Man avant qu'elle ne démarre.
      */
@@ -164,22 +194,25 @@ public final class PacmanGame {
     }
 
     /**
-     * Crée la carte du jeu, en respectant les dimensions de la fenêtre.
+     * Crée la carte du jeu, en utilisant la stratégie de génération choisie.
      *
      * @return La carte du jeu ayant été créée.
      */
     private GameMap createMap() {
-        // TODO Utilisez le générateur de cartes que vous avez écrit pour créer une carte.
-        return null;
+        int spriteSize = spriteStore.getSpriteSize();
+        int mapHeightInCells = height / spriteSize;
+        int mapWidthInCells = width / spriteSize;
+        Sprite wallSprite = spriteStore.getSprite("wall");
+        return mapGeneratorStrategy.generate(mapHeightInCells, mapWidthInCells, wallSprite);
     }
 
     /**
      * Démarre la partie de Pac-Man.
      */
     public void start() {
-        prepare();
         createAnimated();
         initStatistics();
+        this.animation = new GameAnimation(this, movingObjects, animatedObjects);
         animation.start();
     }
 
@@ -187,21 +220,111 @@ public final class PacmanGame {
      * Crée les différents objets animés présents au début de la partie.
      */
     private void createAnimated() {
-        // On commence par enlever tous les éléments mobiles encore présents.
         clearAnimated();
+        Sprite pacmanSprite = spriteStore.getSprite( List.of(
+                "pacman/closed", "pacman/half-open", "pacman/open", "pacman/half-open"));
+        player = new PacMan(this, 0, 0, pacmanSprite, new SimpleIntegerProperty(3), new SimpleIntegerProperty(0));
 
-        // TODO On crée le joueur sur la carte.
-        player = null;
-        animatedObjects.add(player);
-        spawnAnimated(player);
+        // Tente de placer Pac-Man sur la case 'P', sinon spawn aléatoire
+        if (!setPositionFromMap(player, 'P')) {
+            spawnAnimated(player);
+        }
 
-        // On crée ensuite les fantômes sur la carte.
+        // 2. Création des Fantômes
+        String[] ghostColors = {"red", "pink", "blue", "orange"};
         for (int i = 0; i < nbGhosts; i++) {
-            // TODO Créez un fantôme en utilisant votre implémentation.
-            IAnimated ghost = null;
+            String color = ghostColors[i % ghostColors.length];
+            Sprite ghostSprite = spriteStore.getSprite(List.of("ghosts/" + color + "/1", "ghosts/" + color + "/2"));
+            Ghost ghost = new Ghost(this, 0, 0, ghostSprite, color);
+            GhostWrapper wrapper = new GhostWrapper(this, ghost);
+            this.ghosts.add(wrapper);
             ghost.setHorizontalSpeed(DEFAULT_SPEED * 0.8);
-            animatedObjects.add(ghost);
-            spawnAnimated(ghost);
+
+            // Tente de placer le fantôme sur une case 'G', sinon spawn aléatoire
+            if (!setPositionFromMap(ghost, 'G')) {
+                spawnAnimated(ghost);
+            }
+        }
+
+        nbGums = 0;
+        Sprite pacGumSprite = spriteStore.getSprite("pacgum");
+        Sprite superPacGumSprite = spriteStore.getSprite("megagum");
+        for (Cell cell : gameMap.getEmptyCells()) {
+            double x = (double) cell.getColumn() * spriteStore.getSpriteSize();
+            double y = (double) cell.getRow() * spriteStore.getSpriteSize();
+            char type = cell.getInitialContent();
+
+            if (type == 'O') {
+                // C'est une Super-Gomme définie par le plan
+                Bonus gum = new Bonus(this, x, y, superPacGumSprite, new mega_gommes());
+                addAnimated(gum);
+                nbGums++;
+
+            } else if (type == '.') {
+                // C'est une Gomme normale définie par le plan
+                pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
+                addAnimated(gum);
+                nbGums++;
+
+            } else if (type == '?' && RANDOM.nextDouble() < 0.02) {
+                // Fallback : Génération aléatoire si le plan ne précise rien
+                Bonus gum = new Bonus(this, x, y, superPacGumSprite, new mega_gommes());
+                addAnimated(gum);
+                nbGums++;
+
+            } else if (type == '?') {
+                pac_gommes gum = new pac_gommes(this, x, y, pacGumSprite);
+                addAnimated(gum);
+                nbGums++;
+            }
+        }
+    }
+
+    /**
+     * Cherche une position spécifique sur la carte (définie par une lettre dans le plan)
+     * et place l'objet animé dessus.
+     *
+     * @param animated L'objet à placer.
+     * @param targetChar Le caractère recherché (ex: 'P' pour Pacman, 'G' pour Ghost).
+     * @return true si une place a été trouvée, false sinon.
+     */
+    private boolean setPositionFromMap(IAnimated animated, char targetChar) {
+        List<Cell> candidates = new ArrayList<>();
+        for (int i = 0; i < gameMap.getHeight(); i++) {
+            for (int j = 0; j < gameMap.getWidth(); j++) {
+                Cell cell = gameMap.getAt(i, j);
+                if (cell.getInitialContent() == targetChar) {
+                    candidates.add(cell);
+                }
+            }
+        }
+
+        if (candidates.isEmpty()) {
+            return false;
+        }
+
+        Cell chosen = candidates.get(RANDOM.nextInt(candidates.size()));
+        animated.setX(chosen.getColumn() * spriteStore.getSpriteSize());
+        animated.setY(chosen.getRow() * spriteStore.getSpriteSize());
+        addMoving(animated);
+        return true;
+    }
+
+    public void reinit(SimpleIntegerProperty lives, SimpleIntegerProperty score) {
+        removeAnimated(player);
+
+        // Création du joueur
+        Sprite pacmanSprite = spriteStore.getSprite(List.of(
+                "pacman/closed",
+                "pacman/half-open",
+                "pacman/open",
+                "pacman/half-open"
+        ));
+        player = new PacMan(this, 0, 0, pacmanSprite, lives, score);
+
+        // Spawn Pac-Man sur 'P' ou aléatoire si 'P' n'existe pas
+        if (!setPositionFromMap(player, 'P')) {
+            spawnAnimated(player);
         }
     }
 
@@ -209,13 +332,12 @@ public final class PacmanGame {
      * Initialise les statistiques de cette partie.
      */
     private void initStatistics() {
-        // TODO Lier les propriétés du joueur avec celles du contrôleur.
-        controller.bindLife(null);
-        controller.bindScore(null);
+        controller.bindLife(player.livesProperty());
+        controller.bindScore(player.scoreProperty());
     }
 
     /**
-     * Fait apparaître un objet animé sur la carte du jeu.
+     * Fait apparaître un objet animé sur la carte du jeu (méthode de secours aléatoire).
      *
      * @param animated L'objet à faire apparaître.
      */
@@ -230,43 +352,192 @@ public final class PacmanGame {
     }
 
     /**
-     * Déplace le personnage du joueur vers le haut.
+     * Met à jour la direction du joueur, en le recalant sur la grille si nécessaire.
+     * Cette méthode est appelée à chaque tick de l'animation.
+     */
+    public void updatePlayerDirection() {
+        manageGhostStates();
+        int spriteSize = spriteStore.getSpriteSize();
+        double x = player.getX();
+        double y = player.getY();
+
+        // Pour corriger les petites erreurs de calcul de l'ordinateur, on vérifie si Pac-Man est assez proche du
+        // centre d'une case, au lieu de vérifier s'il est exactement dessus.
+        double tolerance = (DEFAULT_SPEED * 16. / 1000.) / 2.;
+        boolean isAligned = (Math.abs(x % spriteSize) < tolerance || Math.abs(x % spriteSize - spriteSize) < tolerance) &&
+                (Math.abs(y % spriteSize) < tolerance || Math.abs(y % spriteSize - spriteSize) < tolerance);
+
+        if (isAligned) {
+            // On recale Pac-Man sur la grille pour corriger les imprécisions.
+            double snappedX = (double) Math.round(x / spriteSize) * spriteSize;
+            double snappedY = (double) Math.round(y / spriteSize) * spriteSize;
+            player.setX(snappedX);
+            player.setY(snappedY);
+
+            // On essaie d'abord d'appliquer la direction demandée par le joueur.
+            if (requestedDirection != Direction.NONE && isMovePossible(requestedDirection)) {
+                currentDirection = requestedDirection;
+                requestedDirection = Direction.NONE;
+
+                // Sinon, on vérifie si on peut continuer dans la direction actuelle.
+            } else if (!isMovePossible(currentDirection)) {
+                // Si on ne peut pas, c'est qu'on est face à un mur. On s'arrête.
+                currentDirection = Direction.NONE;
+            }
+        }
+
+        // On applique la vitesse correspondant à la direction (qui peut être NONE).
+        applyCurrentDirection();
+    }
+
+    // Nouvelle méthode pour la gestion du timer
+    private void manageGhostStates() {
+        long delta = 16; // Approximation du temps écoulé (60 FPS)
+        for (GhostWrapper wrapper : this.ghosts) {
+            wrapper.onStep(delta);
+        }
+    }
+
+    public void handlePlayerGhostCollision(Ghost ghost) {
+        GhostWrapper wrapper = findWrapperFor(ghost);
+        if (wrapper == null) return;
+
+        if (wrapper.getCurrentState() instanceof VulnerableEtat || wrapper.getCurrentState() instanceof BlinkingEtat) {
+            // Le fantôme est mangé
+            player.addScore(200);
+
+            // J'utilise ta méthode existante pour ramener le fantôme au spawn 'G'
+            ramenerFantomeAuSpawn(ghost);
+
+            wrapper.changeState(new InvulnerableEtat(this));
+
+        } else if (wrapper.getCurrentState() instanceof InvulnerableEtat) {
+            // Pac-Man est tué
+            player.loseLife();
+            if (player.getLives() > 0) {
+                reinit((SimpleIntegerProperty) player.livesProperty(), (SimpleIntegerProperty) player.scoreProperty());
+            } else {
+                playerIsDead();
+            }
+        }
+    }
+
+    // Nouvelle méthode pour déclencher l'état
+    public void makeGhostsVulnerable() {
+        for (GhostWrapper wrapper : this.ghosts) {
+            VulnerableEtat newState = new VulnerableEtat(this, VULNERABLE_DURATION_MS);
+            wrapper.changeState(newState);
+        }
+    }
+
+
+    /**
+     * Applique la vitesse au joueur en fonction de sa direction actuelle.
+     */
+    private void applyCurrentDirection() {
+        stopMoving();
+
+        double speed = DEFAULT_SPEED * player.getSpeedFactor();
+
+        switch (currentDirection) {
+            case UP:
+                player.setVerticalSpeed(-speed);
+                player.setRotation(270); // Rotation haut
+                break;
+
+            case DOWN:
+                player.setVerticalSpeed(speed);
+                player.setRotation(90); // Rotation bas
+                break;
+
+            case LEFT:
+                player.setHorizontalSpeed(-speed);
+                player.setRotation(180); // Rotation gauche
+                break;
+
+            case RIGHT:
+                player.setHorizontalSpeed(speed);
+                player.setRotation(0); // Rotation droite
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    /**
+     * Vérifie si un déplacement dans une direction donnée est possible pour le joueur.
+     *
+     * @param direction La direction à tester.
+     * @return true si le déplacement est possible, false sinon.
+     */
+    private boolean isMovePossible(Direction direction) {
+        if (direction == Direction.NONE) {
+            return false;
+        }
+
+        int spriteSize = spriteStore.getSpriteSize();
+        int currentRow = player.getY() / spriteSize;
+        int currentCol = player.getX() / spriteSize;
+
+        switch (direction) {
+            case UP:
+                currentRow--;
+                break;
+
+            case DOWN:
+                currentRow++;
+                break;
+
+            case LEFT:
+                currentCol--;
+                break;
+
+            case RIGHT:
+                currentCol++;
+                break;
+
+            default:
+                return false;
+        }
+
+        if (currentRow < 0 || currentRow >= gameMap.getHeight() || currentCol < 0 || currentCol >= gameMap.getWidth()) {
+            return false;
+        }
+
+        return gameMap.getAt(currentRow, currentCol).isEmpty();
+    }
+
+    /**
+     * Deplacer PacMan vers le haut.
      */
     public void moveUp() {
-        stopMoving();
-        player.setVerticalSpeed(-DEFAULT_SPEED);
-        player.setRotate(270);
+        requestedDirection = Direction.UP;
     }
 
     /**
-     * Déplace le personnage du joueur vers la droite.
+     * Deplacer PacMan vers la droite.
      */
     public void moveRight() {
-        stopMoving();
-        player.setHorizontalSpeed(DEFAULT_SPEED);
-        player.setRotate(0);
+        requestedDirection = Direction.RIGHT;
     }
 
     /**
-     * Déplace le personnage du joueur vers le bas.
+     * Deplacer PacMan vers le bas.
      */
     public void moveDown() {
-        stopMoving();
-        player.setVerticalSpeed(DEFAULT_SPEED);
-        player.setRotate(90);
+        requestedDirection = Direction.DOWN;
     }
 
     /**
-     * Déplace le personnage du joueur vers la gauche.
+     * Deplacer PacMan vers la gauche.
      */
     public void moveLeft() {
-        stopMoving();
-        player.setHorizontalSpeed(-DEFAULT_SPEED);
-        player.setRotate(180);
+        requestedDirection = Direction.LEFT;
     }
 
     /**
-     * Arrête le déplacement du joueur.
+     * Stop le deplacement de PacMan.
      */
     public void stopMoving() {
         player.setVerticalSpeed(0);
@@ -281,8 +552,7 @@ public final class PacmanGame {
      *
      * @return La cellule occupée par l'objet mobile.
      */
-    private Cell getCellOf(IAnimated animated) {
-        // On commence par récupérer la position du centre de l'objet.
+    public Cell getCellOf(IAnimated animated) {
         int midX = animated.getX() + (animated.getWidth() / 2);
         int midY = animated.getY() + (animated.getHeight() / 2);
         return getCellAt(midX, midY);
@@ -300,8 +570,9 @@ public final class PacmanGame {
         // On traduit cette position en position dans la carte.
         int row = y / spriteStore.getSpriteSize();
         int column = x / spriteStore.getSpriteSize();
-
-        // On récupère enfin la cellule à cette position dans la carte.
+        if (!gameMap.isOnMap(row, column)) {
+            return gameMap.getAt(0,0);
+        }
         return gameMap.getAt(row, column);
     }
 
@@ -342,12 +613,15 @@ public final class PacmanGame {
      * Supprime tous les objets animé dans le jeu.
      */
     private void clearAnimated() {
-        for (IAnimated animated : animatedObjects) {
-            animated.onDespawn();
-            animated.onDestruction();
+        for (IAnimated animated : List.copyOf(animatedObjects)) {
+            removeAnimated(animated);
         }
         animatedObjects.clear();
         movingObjects.clear();
+    }
+
+    public void clear(){
+        clearAnimated();
     }
 
     /**
@@ -358,7 +632,26 @@ public final class PacmanGame {
     public void pacGumEaten(IAnimated gum) {
         nbGums--;
         removeAnimated(gum);
+        player.addScore(10);
 
+        gumsEatenCount++;
+        if (gumsEatenCount % 70 == 0) {
+            spawnRandomBonus();
+        }
+        if (gumsEatenCount % 140 == 0) {
+            spawnSuperBonus();
+        }
+
+        if (nbGums <= 0) {
+            gameOver("YOU WIN!");
+        }
+    }
+
+    public void bonusEaten(Bonus bonus) {
+        if (bonus.estObligatoire()) {
+            nbGums--;
+        }
+        removeAnimated(bonus);
         if (nbGums <= 0) {
             gameOver("YOU WIN!");
         }
@@ -381,4 +674,117 @@ public final class PacmanGame {
         controller.gameOver(message);
     }
 
+    public PacMan getPlayer(){
+        return player;
+    }
+
+    public GameMap getGameMap() {
+        return gameMap;
+    }
+
+    public GhostWrapper findWrapperFor(Ghost ghost) {
+        for (GhostWrapper wrapper : this.ghosts) {
+            if (wrapper.getGhost() == ghost) {
+                return wrapper;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Téléporte tous les fantômes vers la case vide la plus proche du centre.
+     * Si le centre est un bloc de mur : déplace au couloir le plus proche
+     */
+    public void ramenerFantomeAuSpawn(Ghost ghost) {
+        List<Cell> ghostHomeCells = new ArrayList<>();
+        for (int i = 0; i < gameMap.getHeight(); i++) {
+            for (int j = 0; j < gameMap.getWidth(); j++) {
+                if (gameMap.getAt(i, j).getInitialContent() == 'G') {
+                    ghostHomeCells.add(gameMap.getAt(i, j));
+                }
+            }
+        }
+
+        if (!ghostHomeCells.isEmpty()) {
+            // Si la carte a une maison, on respawn dedans
+            Cell home = ghostHomeCells.get(RANDOM.nextInt(ghostHomeCells.size()));
+            ghost.setX(home.getColumn() * spriteStore.getSpriteSize());
+            ghost.setY(home.getRow() * spriteStore.getSpriteSize());
+        } else {
+            // Sinon (carte aléatoire sans 'G'), on respawn aléatoirement
+            List<Cell> spawnableCells = gameMap.getEmptyCells();
+            if (!spawnableCells.isEmpty()) {
+                Cell cell = spawnableCells.get(RANDOM.nextInt(spawnableCells.size()));
+                ghost.setX(cell.getColumn() * spriteStore.getSpriteSize());
+                ghost.setY(cell.getRow() * spriteStore.getSpriteSize());
+            }
+        }
+    }
+
+    private void spawnRandomBonus() {
+        List<Cell> emptyCells = gameMap.getEmptyCells();
+        if (emptyCells.isEmpty()) {
+            return;
+        }
+
+        Cell cell = emptyCells.get(RANDOM.nextInt(emptyCells.size()));
+        double x = (double) cell.getColumn() * spriteStore.getSpriteSize();
+        double y = (double) cell.getRow() * spriteStore.getSpriteSize();
+
+        Bonus bonus;
+        if (RANDOM.nextBoolean()) {
+            Sprite appleSprite = spriteStore.getSprite("bonus/apple");
+            bonus = new Bonus(this, x, y, appleSprite, new Apple());
+        } else {
+            Sprite galaxianSprite = spriteStore.getSprite("bonus/galaxian");
+            bonus = new Bonus(this, x, y, galaxianSprite, new Teleporter());
+        }
+
+        addAnimated(bonus);
+    }
+
+    private void spawnSuperBonus(){
+        List<Cell> emptyCells = gameMap.getEmptyCells();
+        if (emptyCells.isEmpty()) {
+            return;
+        }
+
+        Cell cell = emptyCells.get(RANDOM.nextInt(emptyCells.size()));
+        double x = (double) cell.getColumn() * spriteStore.getSpriteSize();
+        double y = (double) cell.getRow() * spriteStore.getSpriteSize();
+
+        Sprite appleSprite = spriteStore.getSprite("bonus/bell");
+        Bonus bonus = new Bonus(this, x, y, appleSprite, new SuperBonus());
+
+        addAnimated(bonus);
+    }
+
+    /**
+     * Vérifie si un objet animé se trouve sur une case de téléportation.
+     *
+     * @param animated L'objet animé à vérifier.
+     */
+    public void checkTeleport(IAnimated animated) {
+        Cell currentCell = getCellOf(animated);
+        if (currentCell.getInitialContent() == 'T') {
+            handleTeleport(animated);
+        }
+    }
+
+    /**
+     * Gère la téléportation d'un objet animé.
+     *
+     * @param animated L'objet animé à téléporter.
+     */
+    private void handleTeleport(IAnimated animated) {
+        int spriteSize = spriteStore.getSpriteSize();
+        // Téléportation de gauche à droite
+        if (animated.getX() < spriteSize) {
+            animated.setX(gameMap.getWidth() * spriteSize - spriteSize * 2);
+        }
+        // Téléportation de droite à gauche
+        else {
+            animated.setX(spriteSize);
+        }
+    }
 }

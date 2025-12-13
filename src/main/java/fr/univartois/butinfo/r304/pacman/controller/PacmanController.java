@@ -232,8 +232,9 @@ public final class PacmanController implements IPacmanController {
     @Override
     public void gameOver(String endMessage) {
         started = false;
-        message.setVisible(true);
+        game.clear();
         message.setText(endMessage + "\nPRESS ANY KEY TO RESTART...");
+        message.setVisible(true);
     }
 
     /*

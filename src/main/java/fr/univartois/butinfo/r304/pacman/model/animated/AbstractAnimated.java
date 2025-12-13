@@ -440,6 +440,11 @@ public abstract class AbstractAnimated implements IAnimated {
                 other.getHeight());
     }
 
+    @Override
+    public boolean isOnSameCell(IAnimated other) {
+        return game.getCellOf(this) == game.getCellOf(other);
+    }
+
     /*
      * (non-Javadoc)
      *

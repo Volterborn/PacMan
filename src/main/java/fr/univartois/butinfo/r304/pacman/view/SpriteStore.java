@@ -43,6 +43,19 @@ public final class SpriteStore implements ISpriteStore {
      */
     private final Map<String, Sprite> spriteCache = new HashMap<>();
 
+    private static SpriteStore instance;
+
+    public static SpriteStore getInstance() {
+        if (instance == null) {
+            instance = new SpriteStore();
+        }
+        return instance;
+    }
+
+    private SpriteStore() {
+        
+    }
+
     /*
      * (non-Javadoc)
      *
@@ -88,7 +101,7 @@ public final class SpriteStore implements ISpriteStore {
      */
     private Image loadImage(String name) {
         try {
-            URL urlImage = getClass().getResource("sprites/" + name + ".png");
+            URL urlImage = getClass().getResource("/fr/univartois/butinfo/r304/pacman/view/sprites/" + name + ".png");
             return new Image(urlImage.toExternalForm(), getSpriteSize(), getSpriteSize(), true, true);
 
         } catch (NullPointerException | IllegalArgumentException e) {
