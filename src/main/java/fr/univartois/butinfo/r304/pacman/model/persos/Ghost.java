@@ -50,6 +50,7 @@ public class Ghost extends AbstractAnimated {
         
         // Ne change de direction que si assez de temps s'est écoulé ou si un obstacle est rencontré
         boolean moved = super.onStep(delta);
+        game.checkTeleport(this);
         
         if (!moved || tempsDepuisDernierMouvement >= INTERVALE_DE_TEMPS_AVANT_NOUVEAU_MOUVEMENT) {
             comportement.nextMove(this, game);

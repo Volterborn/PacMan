@@ -34,7 +34,7 @@ public class PrecisePacmanMapGenerator implements IMapGeneratorStrategy {
             "WWWWWW.WW..........WW.WWWWWW",
             "WWWWWW.WW.WWW  WWW.WW.WWWWWW",
             "WWWWWW.WW.WGGGGGGW.WW.WWWWWW",
-            "      ....WGGGGGGW....      ",
+            "T     ....WGGGGGGW....     T",
             "WWWWWW.WW.W      W.WW.WWWWWW",
             "WWWWWW.WW.WWWWWWWW.WW.WWWWWW",
             "WWWWWW.WW..........WW.WWWWWW",

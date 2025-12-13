@@ -758,4 +758,33 @@ public final class PacmanGame {
 
         addAnimated(bonus);
     }
+
+    /**
+     * Vérifie si un objet animé se trouve sur une case de téléportation.
+     *
+     * @param animated L'objet animé à vérifier.
+     */
+    public void checkTeleport(IAnimated animated) {
+        Cell currentCell = getCellOf(animated);
+        if (currentCell.getInitialContent() == 'T') {
+            handleTeleport(animated);
+        }
+    }
+
+    /**
+     * Gère la téléportation d'un objet animé.
+     *
+     * @param animated L'objet animé à téléporter.
+     */
+    private void handleTeleport(IAnimated animated) {
+        int spriteSize = spriteStore.getSpriteSize();
+        // Téléportation de gauche à droite
+        if (animated.getX() < spriteSize) {
+            animated.setX(gameMap.getWidth() * spriteSize - spriteSize * 2);
+        }
+        // Téléportation de droite à gauche
+        else {
+            animated.setX(spriteSize);
+        }
+    }
 }
