@@ -140,4 +140,11 @@ public class PacMan extends AbstractAnimated {
         game.pacGumEaten(pac);
     }
 
+    @Override
+    public boolean onStep(long delta) {
+        boolean moved = super.onStep(delta);
+        game.checkTeleport(this);
+        return moved;
+    }
+
 }
