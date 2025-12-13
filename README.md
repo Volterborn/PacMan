@@ -547,7 +547,7 @@ utilisation des ia :
 | Définition d'une seule instance quand c'est possible | Singleton              | X          | Ringard Alexy |
 | Ajout des bonus (préciser lesquels)                  | Strategy               | X          | Aurora T.     |
 | Ajout des bonus multiples                            |                        | X          | Aurora T.     |
-| Gestion des différents niveaux                       |                        |            |               |
+| Gestion des différents niveaux                       |                        |            | Gauthier D.   |
 
 
 
@@ -558,5 +558,5 @@ utilisation des ia :
 | Correction des avertissements              |                        | X          | Alexy R.  |
 | Correction des défauts sur *SonarQube*     |                        | X          | Alexy R.  |
 | Rangement des classes en paquetages        |                        | X          | Alexy R.  |
-| Modularisation du projet                   |                        |            |           |
+| Modularisation du projet                   |                        | X          | Alexy R.  |
 
